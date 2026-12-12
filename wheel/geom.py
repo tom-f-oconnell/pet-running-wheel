@@ -6,6 +6,10 @@ dimensioned drawing and never depends on implicit workplane orientation.
 
 from __future__ import annotations
 
+import copy
+import dataclasses
+import functools
+import inspect
 import math
 
 from build123d import (
@@ -22,6 +26,34 @@ from build123d import (
 )
 
 Pt = tuple[float, float]
+
+
+def cached_part(build):
+    """Decorator: build a part once per set of parameters, return a copy each call.
+
+    The plate layout, the checks and several pictures all want the same parts,
+    and each takes seconds of booleans to build.  Every call gets its own deep
+    copy, because OpenCascade keeps the mesh on a shape once it has been meshed:
+    a shared shape would carry the fine mesh of an STL export into a coarse
+    picture.
+
+    Args:
+        build: function taking a :class:`~wheel.params.Geometry` first, and
+            optionally other hashable arguments.
+    """
+    sig = inspect.signature(build)
+    built = {}
+
+    @functools.wraps(build)
+    def wrapper(g, *args, **kwargs):
+        bound = sig.bind(g, *args, **kwargs)
+        bound.apply_defaults()
+        key = (dataclasses.astuple(g.p), tuple(bound.arguments.values())[1:])
+        if key not in built:
+            built[key] = build(g, *args, **kwargs)
+        return copy.deepcopy(built[key])
+
+    return wrapper
 
 
 def reframe(obj, x_dir, z_dir):

@@ -116,6 +116,21 @@ def test_last_arc_slides_in_along_the_axis(g):
 
 
 @pytest.mark.slow
+def test_parts_are_cached_per_params_and_copied(g):
+    from wheel import render
+
+    a, b = station.keeper(g), station.keeper(g)
+    assert a is not b and not a.wrapped.IsSame(b.wrapped)
+    assert a.volume == pytest.approx(b.volume)
+    # meshing one copy finely must not leave that mesh on the next copy
+    fine = len(render.tessellate(a, 0.02, 0.15)[1])
+    coarse = len(render.tessellate(station.keeper(g), 0.6, 0.5)[1])
+    assert coarse < fine / 2
+    g2 = Geometry(load(None, ["roller.diameter=72"]))
+    assert station.keeper(g2).volume != pytest.approx(a.volume)
+
+
+@pytest.mark.slow
 def test_other_wheel_sizes_still_clear():
     for d in (56.0, 72.0):
         g2 = Geometry(load(None, [f"roller.diameter={d}"]))

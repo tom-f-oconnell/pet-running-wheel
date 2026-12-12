@@ -18,7 +18,7 @@ import math
 
 from build123d import Rot
 
-from .geom import box, prism_xy, revolve_rz
+from .geom import box, cached_part, prism_xy, revolve_rz
 from .params import Geometry
 
 Pt = tuple[float, float]
@@ -103,6 +103,7 @@ def _dovetails(g: Geometry):
     ]
 
 
+@cached_part
 def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None):
     """One rim arc in rim-local coordinates (see module docstring)."""
     p = g.p

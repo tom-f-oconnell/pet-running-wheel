@@ -24,7 +24,7 @@ import math
 
 from build123d import Plane
 
-from .geom import arc_pts, cyl_x, hex_x, prism_yz
+from .geom import arc_pts, cached_part, cyl_x, hex_x, prism_yz
 from .params import BOLT_HEAD_AF, Geometry
 
 Pt = tuple[float, float]
@@ -114,6 +114,7 @@ def screw_points(g: Geometry) -> list[tuple[float, float]]:
     return [(x, y0 + 10.0), (x, y1 - 10.0)]
 
 
+@cached_part
 def body(g: Geometry):
     """Station body (right-front), assembly coordinates."""
     p = g.p
@@ -188,6 +189,7 @@ def finger_outline(g: Geometry) -> list[Pt]:
     return outer + inner
 
 
+@cached_part
 def keeper(g: Geometry):
     """Keeper / outboard cheek (right-front), assembly coordinates."""
     xp0 = _x(g, g.z_cheek_out)
@@ -211,6 +213,7 @@ def keeper(g: Geometry):
     return part
 
 
+@cached_part
 def wheel_solid(g: Geometry):
     """The skate wheel (for pictures and clearance checks)."""
     from build123d import Axis, revolve
