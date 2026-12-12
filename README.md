@@ -1,0 +1,337 @@
+# Cat running wheel
+
+A 1.14 m (45 in) cat wheel made mostly from things you can buy at a
+hardware store. The running surface is a hoop of plastic wall panel. Its
+edges sit in printed rims that slide together without tools. The hoop rolls
+on four inline-skate wheels mounted on a plywood board.
+
+There is no axle and there are no spokes, so both sides are open for the cat
+and nothing turns past a fixed part where a tail could get caught. Everything
+is generated from code, so you can change the size or the wheels and rebuild.
+
+| Assembled | Side view |
+|---|---|
+| ![wheel](docs/preview_wheel.png) | ![side](docs/preview_wheel_side.png) |
+
+> **Status: designed and checked in software only. Nothing has been printed
+> or built yet.** All the geometry and load checks in `out/report.md` pass,
+> but treat the first build as a prototype. Print the 1-hour fit test
+> (plate 0) before the long rim plates.
+
+## What you need
+
+**Hardware.** Everything except the turf is in a typical US hardware store.
+
+| Qty | Item | Notes |
+|---|---|---|
+| 1 | FRP wall panel, 0.090 in, 4 x 8 ft (Sequentia, Crane, Marlite...; about $40) | The running surface. See "Sheet" below. |
+| 1 | Plywood, 2 x 4 ft, 1/2 in or thicker ("project panel") | The base. Heavier is steadier. |
+| 4 (+spares) | Inline skate wheels, 64 mm x 24 mm, with 608 bearings and spacers | Packs of 4 or 8 online or at sporting-goods stores. Other sizes work: set `roller.diameter` and rebuild. |
+| 4 | Hex bolts M8 x 45 (or 5/16 in x 1-3/4 in) | The wheel axles. |
+| 4 | Nyloc nuts M8 (or 5/16 in) | |
+| 8 | #8 x 5/8 in pan-head wood screws (1 in for 3/4 in plywood) | Two per station. |
+| 1 | Low-pile turf or needle-punch carpet, about 300 mm x 3.7 m | A 2 x 12 ft runner cut in half lengthwise covers the hoop in one piece. |
+| 1 | Turf adhesive: contact cement or double-sided carpet tape | See "Running surface and adhesives". |
+| 1 | 3M VHB tape, 1 in (or polyurethane construction adhesive) | Holds the three splice plates. |
+
+That is 16 fasteners in total: four axle bolts, their nuts, and eight wood
+screws. All the printed parts go together without fasteners. The rim arcs
+dovetail together, and each keeper is held by its wheel's axle nut.
+
+**Printed parts.** About 1.4 kg of PETG in four print jobs, sized for a
+0.6 mm nozzle:
+
+| Plate | Contents | Time and filament |
+|---|---|---|
+| 0 | 2 short test arcs | 0.6 h, 13 g |
+| 1 | 20 rim arcs (one rim) + 2 keepers | 24 h, 570 g |
+| 2 | 20 rim arcs (other rim) + 2 keepers | 24 h, 570 g |
+| 3 | 4 station bodies | 8 h, 250 g |
+| | **Total** | **57 h, 1.4 kg** |
+
+These times are PrusaSlicer's estimates for the MK3S 0.6 nozzle with
+*0.40mm DRAFT* and PETG (see `out/report.md`). Each rim plate uses about
+570 g, so have a second spool ready.
+
+The rims are most of the printing. That is the cost of a stiff 1.2 m ring
+of plastic, even with thin walls. The arcs print standing on end, so a whole
+rim fits on one plate. Lying flat, an arc covers so much of the bed that the
+two rims would take about ten plates.
+
+**With a 0.4 mm nozzle instead,** set `print.nozzle = 0.4` and
+`rim.wall = 1.0`, then rebuild. That gives about 81 h in total.
+
+## How it works
+
+![section](docs/rim_section.png)
+
+* **Hoop.** Three 300 x 1219 mm strips of sheet are joined end to end with
+  splice plates and bent into a hoop 1.16 m across. Their edges go into a
+  slot in each rim. A bent sheet springs outward against the slot, so it
+  stays in.
+* **Rims.** Each rim is 20 identical printed arcs (all 40 are the same part).
+  An arc has the slot for the sheet, a curb that covers the edge of the turf,
+  and a rolling track on the outside. Two dovetails join each arc to the
+  next. They slide together along the hoop's axis, which is the same
+  direction in which an arc is pushed onto the sheet edge, so every arc goes
+  on with one straight push, the last one included.
+* **Stations.** Each rim rests on two skate wheels, 20 degrees either side of
+  the bottom. A station has two printed parts. The **body** is screwed to the
+  board. It holds the wheel, and its top is a guard that follows the rim 4 mm
+  below it, so the only opening near the wheel is the window the rim itself
+  covers. The **keeper** goes on the outboard side after the hoop is in
+  place, held by the axle nut. Its finger reaches over the rim's track 2.5 mm
+  clear of it. In normal use it never touches anything. If the cat jumps on
+  the side or the top, it stops the hoop lifting, rolling or tipping off the
+  wheels. The keeper's inner face also keeps the rim running straight, with
+  1.5 mm of play each side.
+
+| Station, rim passing over it | Station parts: body, wheel, keeper |
+|---|---|
+| ![station](docs/preview_station.png) | ![exploded](docs/preview_station_exploded.png) |
+
+**Stiffness**, from `out/report.md`. The hoop sinks 1.3 mm under a standing
+6 kg cat and 3.0 mm at a 2x running peak. The sheet dips about 1 mm under a
+pair of paws. Rim stress at that peak is about 11 MPa, a quarter of PETG's
+strength.
+
+**Weight.** The hoop is about 7 kg and the whole wheel about 13 kg.
+
+## Sheet: what to buy and how to cut it
+
+**FRP wall panel (recommended).** This is the white fiberglass-reinforced
+panel sold for bathroom and kitchen walls. It is cheap, tough and
+waterproof, which matters if there are accidents. It bends easily to the
+hoop's 0.58 m radius: the strain is 0.2 %, far below what it can take.
+Adhesives stick to it well, and it cuts by scoring.
+
+**Polycarbonate (Lexan, Tuffak), 3 mm.** This also works and is clear, but
+costs about three times as much. Under a pair of paws it dips 1.4 mm instead
+of 1.1 mm; thinner polycarbonate (2.4 mm) dips 2.3 mm. Set
+`sheet.thickness = 3.0`, `modulus = 2300`, `density = 1.2` and rebuild. Bent
+polycarbonate crazes if solvents touch it, so use only solvent-free
+adhesives on it (see below).
+
+**Acrylic ("plexiglass"): don't.** It cracks when bent cold below roughly
+180 to 330 times its thickness. At this hoop's radius, that limits it to
+about 1.8 to 3 mm, and acrylic that thin is too brittle to run on.
+
+**Cutting.** The strips run across the 4 x 8 ft panel: the panel's 4 ft width
+is the strip length. You need three strips, 300 x 1219 mm. You also need
+three splice plates, 280 x 120 mm, which you can cut from a fourth strip.
+The other strips are spares.
+
+1. If it won't fit in your car, cut the panel into 2 x 4 ft pieces first.
+   Each piece still gives two strips.
+2. Wear gloves: the cut edges shed glass fibre.
+3. Lay a straightedge along the line and score the back several times with
+   a utility knife, until the groove is deep.
+4. Snap the strip over a table edge.
+5. Take the burr off the edges by drawing the knife along them at a shallow
+   angle, or with sandpaper.
+
+The edges hide inside the rims, so they only need to be straight, to within
+about 1 mm over the length. If your panel is not exactly 1219 mm wide,
+measure a strip and set `hoop.strip_length`.
+
+## Printing
+
+* **Plate files.** Open `out/plates/*.3mf` in PrusaSlicer 2.6 or newer. The
+  parts are already placed. Choose the *Original Prusa i3 MK3S & MK3S+
+  0.6 nozzle* printer, *0.40mm DRAFT @0.6 nozzle MK3* (*0.35mm SPEED* is
+  within an hour of it) and your PETG, then slice. No supports are needed.
+* **Walls.** The thin walls are 1.2 mm, exactly two lines of a 0.6 mm
+  nozzle, so they print as clean double walls with no gap fill.
+* **Per-object settings.** The plates add a 4 mm brim, a rear seam and
+  45 mm/s outer walls to the tall arcs. Everything else comes from your
+  profile.
+* **Plate 0 first.** Push the two test arcs together along the axis, as in
+  the joint picture below. They should go together with a firm hand push
+  and not rattle. If they are too tight, raise `fit.joint_clearance` by
+  0.05; if they rattle, lower it. A scrap of your sheet should slide into
+  the slot snugly. If not, change `fit.slot_clearance`. Then rebuild.
+* **PETG or PLA.** PETG is recommended for everything: it is tougher and
+  takes a warm room or a sunny spot. PLA works for the arcs and prints in
+  about the same time, but use PETG for the stations.
+* **After printing.** Peel the brims off. The upright arcs have fine layer
+  lines across the rolling track. If the wheels hum, rub the track with
+  sandpaper.
+
+![joint](docs/preview_rim_joint.png)
+
+*Two arc ends: the slots of one arc slide down over the tongues of the
+next, along the hoop axis.*
+
+| Plate 1 (and 2) | Plate 3 |
+|---|---|
+| ![p1](docs/plate_1_rim_A.png) | ![p3](docs/plate_3_stations.png) |
+
+## Assembly
+
+You need two people for steps 3 and 9, a 13 mm (or 1/2 in) wrench, a
+screwdriver or drill, and a tape measure.
+
+1. **Join the strips into a loop.** Lay two strips end to end, smooth side
+   up, with a 2 mm gap. Put a splice plate across the joint with VHB tape and
+   press hard. Centre the plate across the width: it stops about 10 mm short
+   of each edge, where the rim covers the sheet. Do the same for the second
+   joint.
+2. **Close the loop.** Bend the three strips into a loop, smooth side out,
+   and close the third joint the same way. If you use construction adhesive
+   instead of VHB, tape the joints and let them cure before you continue.
+3. **First rim.** Stand the loop on edge on a flat floor. Push an arc
+   straight down onto the top edge, curb toward the inside, until the sheet
+   bottoms in its slot. Push the next arc down beside it so that its slotted
+   end slides over the first arc's tongues. Work round in the same
+   direction. The last arc drops in between its two neighbours the same way.
+4. **Second rim.** Turn the hoop over and do the other edge.
+5. **Stations.** Draw the centre lines on the board. Screw the four station
+   bodies down at the positions in `docs/board_layout.png`:
+   * the two `station_body_A` prints go at diagonally opposite corners, the
+     two `B` prints at the other two (they are mirror images);
+   * the screw flanges point outward;
+   * the taller end of each body points toward the nearer end of the board.
+
+   If a body won't sit that way round, it is the other letter.
+
+   ![board](docs/board_layout.png)
+6. **Wheels.** From the inner side of each body, push a bolt through the
+   cheek so that its head sits in the hex pocket. Slide a wheel onto the
+   bolt.
+7. **Set the hoop on.** Lower the hoop onto the four wheels so the rims'
+   rolling tracks sit on them.
+8. **Keepers.** Slide each keeper over its bolt end. The finger passes over
+   the rim's track and the two pins locate the keeper on the body. Fit the
+   nyloc nut and tighten it until it is snug. The wheel must still spin
+   freely: the bosses clamp only the bearings' inner rings.
+9. **Check it runs.** Turn the hoop by hand several times. Each rim should
+   run between its two keepers without rubbing. If one rubs, loosen that
+   station's screws, nudge the station, and screw it down again.
+10. **Running surface.** Glue the turf or carpet in (next section). Turn
+    the hoop as you go so you always work at the bottom, and tuck the edges
+    under the curb caps.
+
+**Optional: a permanent, stiffer hoop.** Run a thin bead of polyurethane
+construction adhesive or silicone into the rim slots before step 3. This
+makes the hoop permanent, and the sheet then also stiffens the rims. It
+isn't needed.
+
+## Running surface and adhesives
+
+**What to use.** Use low-pile artificial turf (10 to 15 mm) or needle-punch
+indoor/outdoor carpet (5 to 7 mm). Avoid loop-pile carpet, such as berber:
+claws snag in the loops. Set `surface.thickness` to what you buy, so the
+curb is the right height, and rebuild. The surface goes the full 300 mm
+width, over the slot lips, with its edges tucked under the curb caps.
+
+**Adhesive on FRP**, which takes almost anything:
+
+* **Contact cement**, such as DAP Weldwood Original or Gorilla Contact
+  Adhesive. Use this for a permanent liner. Coat both the sheet and the
+  backing, let them dry until tacky, then press together. The surfaces grab
+  on contact, so lay the liner from the bottom of the hoop and turn the hoop
+  as you go.
+* **Double-sided carpet tape.** Use this for a liner you can pull out and
+  replace, which is handy for hygiene. Put strips along both edges and
+  across the width every 10 to 15 cm.
+* **Polyurethane construction adhesive**, such as Loctite PL Premium,
+  spread thin. Very strong. It cures in about a day.
+* **Not hot glue** (it peels) **and not plain spray adhesive** (too weak
+  under claws).
+
+**Adhesive on polycarbonate.** Use only solvent-free products: water-based
+contact cement, carpet tape or VHB. Solvent cements make bent
+polycarbonate craze and crack.
+
+**Splice plates.** VHB tape (3M 4910 or 5952) holds at once and works on
+both sheets. On FRP you can use polyurethane construction adhesive instead.
+
+**Before the cat uses it.** Let solvent-based adhesives air out for two or
+three days.
+
+## Bearings and lubrication
+
+No lubricant is needed anywhere:
+
+* **Bearings.** The skate bearings are sealed and greased for life.
+* **Wheels on the track.** The polyurethane wheels roll on the printed track
+  and must grip it to roll. Never put grease or oil on the track or the
+  wheel treads.
+* **Your lithium grease.** It would not harm PETG, PLA, FRP or the wheels,
+  but don't use it here. It collects cat hair and dust, and it ends up on
+  fur that gets licked. Keep petroleum grease off polycarbonate sheet in
+  particular.
+* **If a keeper squeaks.** That means a rim is rubbing it. First re-align
+  the station (assembly step 9). If it still squeaks, use a dry PTFE spray or
+  a little silicone grease on the keeper face.
+* **If a bearing gets gritty.** Replace it: 608 bearings cost about a
+  dollar.
+
+## Safety
+
+* **Pinch points.** The places where something fixed meets something
+  moving are the wheel tops and the keeper fingers. Both are covered, with
+  gaps of about 4 mm or less, and the rims pass 40 mm above the board. There are
+  no spokes.
+* **Tipping.** Like any tall, narrow wheel, it will tip if pushed hard
+  sideways at the top. About 30 N (3 kg) does it on the 2 x 4 ft board.
+  Stand it against a wall, or use a wider or heavier board.
+* **Supervision.** Watch the first sessions. Check monthly that all arcs
+  are fully seated and the keeper nuts are tight. Replace the liner when it
+  wears or the edges lift.
+
+## Changing the design
+
+Edit [`params.toml`](params.toml) and run `make`, or override single values
+on the command line:
+
+```sh
+make                                     # first run sets up venv, then builds into out/
+make ARGS="--set roller.diameter=72"     # other skate wheels
+make ARGS="--set hoop.strip_count=4 --set hoop.strip_length=1000"
+make test                                # test suite (about a minute)
+```
+
+**Requirements.** Python 3.12 to 3.14 and `make`. `./setup.sh` installs
+[build123d](https://github.com/gumyr/build123d) (the CAD library) into
+`venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into `.tools/`, so
+the build can check the plates and estimate print times. That step is
+optional: without PrusaSlicer the build skips it.
+
+**What a build writes to `out/`** (about 90 seconds):
+
+* `stl/` and `step/`: each printed part, turned the way it prints;
+* `plates/`: the four PrusaSlicer plates;
+* `report.md`: shopping and cut lists, positions, print estimates, load
+  figures and every design check;
+* pictures, including the section and board layout above.
+
+The build exits with an error if any check fails.
+
+**Parameters you are most likely to change:**
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `hoop.strip_count`, `hoop.strip_length` | 3, 1219 | Sets the hoop size. Three cross-cut strips from a 4 x 8 ft panel give a 1.14 m running diameter. |
+| `hoop.width` | 300 | Track width. |
+| `sheet.thickness`, `modulus` | 2.3, 5000 | FRP; polycarbonate is 3.0 and 2300. |
+| `surface.thickness` | 10 | Turf or carpet thickness; the curb is sized from it. |
+| `roller.diameter`, `width`, `bore` | 64, 24, 8 | Your skate wheels. |
+| `base.roller_angle` | 20 | Wheel position either side of the bottom. Smaller is stiffer under the cat. |
+| `base.floor_gap` | 40 | Clearance between the rims and the board. |
+| `rim.depth` | 16 | Rim stiffness against plastic and print time. |
+| `print.nozzle`, `rim.wall` | 0.6, 1.2 | Nozzle the parts are sized for; use 0.4 and 1.0 for a 0.4 mm nozzle. |
+| `fit.joint_clearance`, `fit.slot_clearance` | 0.25, 0.25 | Tune these from the fit test. |
+| `cat.mass` | 6 | Only used in the load checks. |
+
+## Files
+
+```
+wheel/params.py     parameters and every derived dimension
+wheel/rim.py        rim arc: cross-section, dovetails, fit-test piece
+wheel/station.py    station body, keeper, wheel model
+wheel/layout.py     print orientation and the plate layouts
+wheel/analysis.py   ring and sheet stiffness models, masses, loads
+wheel/checks.py     geometry and load checks
+wheel/build.py      runs it all; report.py, drawings.py, render.py: outputs
+```
