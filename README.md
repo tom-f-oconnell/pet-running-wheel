@@ -292,6 +292,9 @@ make ARGS="--set hoop.strip_count=4 --set hoop.strip_length=1000"
 make test                                # test suite (about a minute)
 ```
 
+`make` only builds again when `params.toml`, the code or `ARGS` changed
+since the last successful build; `make clean` makes the next one start over.
+
 **Requirements.** Python 3.12 to 3.14 and `make`. `./setup.sh` installs
 [build123d](https://github.com/gumyr/build123d) (the CAD library) into
 `venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into `.tools/`, so
