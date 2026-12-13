@@ -295,9 +295,10 @@ make test                                # test suite (about a minute)
 `make` only builds again when `params.toml`, the code or `ARGS` changed
 since the last successful build; `make clean` makes the next one start over.
 
-**Requirements.** Python 3.12 to 3.14 and `make`. `./setup.sh` installs
-[build123d](https://github.com/gumyr/build123d) (the CAD library) into
-`venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into `.tools/`, so
+**Requirements.** Python 3.12 to 3.14, `make` and `git`. `./setup.sh` installs
+[build123d](https://github.com/gumyr/build123d) (the CAD library) and
+[cad-render](https://github.com/tom-f-oconnell/cad-render) (the preview
+renderer) into `venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into `.tools/`, so
 the build can check the plates and estimate print times. That step is
 optional: without PrusaSlicer the build skips it.
 
@@ -336,5 +337,5 @@ wheel/station.py    station body, keeper, wheel model
 wheel/layout.py     print orientation and the plate layouts
 wheel/analysis.py   ring and sheet stiffness models, masses, loads
 wheel/checks.py     geometry and load checks
-wheel/build.py      runs it all; report.py, drawings.py, render.py: outputs
+wheel/build.py      runs it all; report.py, drawings.py, render.py (colours): outputs
 ```
