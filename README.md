@@ -168,8 +168,8 @@ next, along the hoop axis.*
 
 ## Assembly
 
-You need two people for steps 3 and 9, a 13 mm (or 1/2 in) wrench, a
-screwdriver or drill, and a tape measure.
+You need a 13 mm (or 1/2 in) wrench, a screwdriver or drill, a tape
+measure, and a helper for steps 2, 7 and 8.
 
 1. **Join the strips into a loop.** Lay two strips end to end, smooth side
    up, with a 2 mm gap. Put a splice plate across the joint with VHB tape and
@@ -177,7 +177,9 @@ screwdriver or drill, and a tape measure.
    of each edge, where the rim covers the sheet. Do the same for the second
    joint.
 2. **Close the loop.** Bend the three strips into a loop, smooth side out,
-   and close the third joint the same way. If you use construction adhesive
+   and close the third joint the same way. The loop springs open, so have
+   your helper hold the two free ends together, level and 2 mm apart,
+   until the plate is pressed on. If you use construction adhesive
    instead of VHB, tape the joints and let them cure before you continue.
 3. **First rim.** Stand the loop on edge on a flat floor. Push an arc
    straight down onto the top edge, curb toward the inside, until the sheet
@@ -198,9 +200,12 @@ screwdriver or drill, and a tape measure.
 6. **Wheels.** From the inner side of each body, push a bolt through the
    cheek so that its head sits in the hex pocket. Slide a wheel onto the
    bolt.
-7. **Set the hoop on.** Lower the hoop onto the four wheels so the rims'
-   rolling tracks sit on them.
-8. **Keepers.** Slide each keeper over its bolt end. The finger passes over
+7. **Set the hoop on.** With one of you on each side, lower the hoop onto
+   the four wheels so the rims' rolling tracks sit on them. It weighs about
+   5 kg but is awkward to hold square.
+8. **Keepers.** Until the keepers are on, nothing stops the hoop sliding
+   sideways off the wheels, so your helper holds it upright and still while
+   you fit them. Slide each keeper over its bolt end. The finger passes over
    the rim's track and the two pins locate the keeper on the body. Fit the
    nyloc nut and tighten it until it is snug. The wheel must still spin
    freely: the bosses clamp only the bearings' inner rings.
