@@ -67,7 +67,9 @@ board_thickness = 12.0
 slot_clearance = 0.25
 # Gap on each dovetail flank.  Raise by 0.05 if arcs are hard to push
 # together, lower if they rattle.
-joint_clearance = 0.25
+# initial value. decreased slightly after initial PETG test print.
+#joint_clearance = 0.25
+joint_clearance = 0.20
 keeper_gap = 2.5
 hood_gap = 4.0
 side_play = 1.5

@@ -109,8 +109,9 @@ class Base:
 class Fit:
     #: Gap on each side of the sheet in the rim slot.
     slot_clearance: float = 0.25
-    #: Gap on each flank of the dovetails that join the rim segments.
-    joint_clearance: float = 0.25
+    #: Gap on each flank of the dovetails that join the rim segments (0.25
+    #: rattled slightly in a PETG fit test).
+    joint_clearance: float = 0.20
     #: Gap between the hold-down finger and the rim when all is well.
     keeper_gap: float = 2.5
     #: Gap between the moving rim and the guard over each wheel.

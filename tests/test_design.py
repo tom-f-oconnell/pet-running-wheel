@@ -19,8 +19,13 @@ def g():
 # --- fast: parameters and numbers ---------------------------------------
 
 
-def test_params_file_matches_defaults():
-    assert load(ROOT / "params.toml").as_dict() == Params().validate().as_dict()
+def test_params_file_and_defaults_are_valid():
+    """Every name in params.toml is a parameter and every value is in range.
+
+    Its values may differ from the built-in defaults: they are yours to tune.
+    """
+    load(ROOT / "params.toml")
+    Params().validate()
 
 
 def test_override_and_range_check():

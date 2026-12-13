@@ -335,7 +335,7 @@ The build exits with an error if any check fails.
 | `base.floor_gap` | 40 | Clearance between the rims and the board. |
 | `rim.depth` | 16 | Rim stiffness against plastic and print time. |
 | `print.nozzle`, `rim.wall` | 0.6, 1.2 | Nozzle the parts are sized for; use 0.4 and 1.0 for a 0.4 mm nozzle. |
-| `fit.joint_clearance`, `fit.slot_clearance` | 0.25, 0.25 | Tune these from the fit test. |
+| `fit.joint_clearance`, `fit.slot_clearance` | 0.20, 0.25 | Tune these from the fit test. |
 | `cat.mass` | 6 | Only used in the load checks. |
 
 ## Files
