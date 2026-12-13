@@ -5,9 +5,10 @@ hardware store. The running surface is a hoop of plastic wall panel. Its
 edges sit in printed rims that slide together without tools. The hoop rolls
 on four inline-skate wheels mounted on a plywood board.
 
-There is no axle and there are no spokes, so both sides are open for the cat
-and nothing turns past a fixed part where a tail could get caught. Everything
-is generated from code, so you can change the size or the wheels and rebuild.
+There is no axle and there are no spokes, so both sides are open for the cat.
+The moving hoop passes fixed parts only at the four guarded wheel stations
+under the rims (see "Safety"). Everything is generated from code, so you can
+change the size or the wheels and rebuild.
 
 | Assembled | Side view |
 |---|---|
@@ -20,17 +21,18 @@ is generated from code, so you can change the size or the wheels and rebuild.
 
 ## What you need
 
-**Hardware.** Everything except the turf is in a typical US hardware store.
+**Hardware.** Everything except the skate wheels is at a typical US
+home-improvement store, turf included.
 
 | Qty | Item | Notes |
 |---|---|---|
 | 1 | FRP wall panel, 0.090 in, 4 x 8 ft (Sequentia, Crane, Marlite...; about $40) | The running surface. See "Sheet" below. |
 | 1 | Plywood, 2 x 4 ft, 1/2 in or thicker ("project panel") | The base. Heavier is steadier. |
-| 4 (+spares) | Inline skate wheels, 64 mm x 24 mm, with 608 bearings and spacers | Packs of 4 or 8 online or at sporting-goods stores. Other sizes work: set `roller.diameter` and rebuild. |
-| 4 | Hex bolts M8 x 45 (or 5/16 in x 1-3/4 in) | The wheel axles. |
+| 4 (+spares) | Inline skate wheels, 64 mm x 24 mm, with 608 bearings and spacers | Packs of 4 or 8 online or at sporting-goods stores. A spacer is the short tube between a wheel's two bearings; most packs sold with bearings include them. Wheels from 56 to 72 mm work: set `roller.diameter` and rebuild. |
+| 4 | Hex bolts M8 x 45 or 50 (or 5/16 in x 2 in) | The wheel axles. Longer bolts may have too little thread for the nut to tighten. |
 | 4 | Nyloc nuts M8 (or 5/16 in) | |
-| 8 | #8 x 5/8 in pan-head wood screws (1 in for 3/4 in plywood) | Two per station. |
-| 1 | Low-pile turf or needle-punch carpet, about 300 mm x 3.7 m | A 2 x 12 ft runner cut in half lengthwise covers the hoop in one piece. |
+| 8 | #8 x 5/8 in pan-head wood screws (7/8 in for 3/4 in plywood) | Two per station. |
+| 1 | Low-pile turf or needle-punch carpet, 300 mm x 3.66 m (12 ft) | A 2 x 12 ft runner cut in half lengthwise only just covers the hoop in one piece. In two pieces, cut the second one long and trim it to fit. |
 | 1 | Turf adhesive: contact cement or double-sided carpet tape | See "Running surface and adhesives". |
 | 1 | 3M VHB tape, 1 in (or polyurethane construction adhesive) | Holds the three splice plates. |
 
@@ -44,10 +46,10 @@ dovetail together, and each keeper is held by its wheel's axle nut.
 | Plate | Contents | Time and filament |
 |---|---|---|
 | 0 | 2 short test arcs | 0.6 h, 13 g |
-| 1 | 20 rim arcs (one rim) + 2 keepers | 24 h, 570 g |
-| 2 | 20 rim arcs (other rim) + 2 keepers | 24 h, 570 g |
-| 3 | 4 station bodies | 8 h, 250 g |
-| | **Total** | **57 h, 1.4 kg** |
+| 1 | 20 rim arcs (one rim) + 2 keepers | 24.5 h, 570 g |
+| 2 | 20 rim arcs (other rim) + 2 keepers | 24.5 h, 570 g |
+| 3 | 4 station bodies | 8.3 h, 250 g |
+| | **Total** | **58 h, 1.4 kg** |
 
 These times are PrusaSlicer's estimates for the MK3S 0.6 nozzle with
 *0.40mm DRAFT* and PETG (see `out/report.md`). Each rim plate uses about
@@ -59,7 +61,7 @@ rim fits on one plate. Lying flat, an arc covers so much of the bed that the
 two rims would take about ten plates.
 
 **With a 0.4 mm nozzle instead,** set `print.nozzle = 0.4` and
-`rim.wall = 1.0`, then rebuild. That gives about 81 h in total.
+`rim.wall = 1.0`, then rebuild. That gives about 79 h in total.
 
 ## How it works
 
@@ -132,14 +134,17 @@ The other strips are spares.
 
 The edges hide inside the rims, so they only need to be straight, to within
 about 1 mm over the length. If your panel is not exactly 1219 mm wide,
-measure a strip and set `hoop.strip_length`.
+measure a strip and set `hoop.strip_length`. If your strips are not exactly
+300 mm wide, set `hoop.width` to their width; that only moves the stations
+on the board.
 
 ## Printing
 
 * **Plate files.** Open `out/plates/*.3mf` in PrusaSlicer 2.6 or newer. The
   parts are already placed. Choose the *Original Prusa i3 MK3S & MK3S+
-  0.6 nozzle* printer, *0.40mm DRAFT @0.6 nozzle MK3* (*0.35mm SPEED* is
-  within an hour of it) and your PETG, then slice. No supports are needed.
+  0.6 nozzle* printer, *0.40mm DRAFT @0.6 nozzle MK3* (*0.35mm SPEED* takes
+  about an hour longer per rim plate) and your PETG, then slice. No supports
+  are needed.
 * **Walls.** The thin walls are 1.2 mm, exactly two lines of a 0.6 mm
   nozzle, so they print as clean double walls with no gap fill.
 * **Per-object settings.** The plates add a 4 mm brim, a rear seam and
@@ -300,14 +305,14 @@ make test                                # test suite (about a minute)
 `make` only builds again when `params.toml`, the code or `ARGS` changed
 since the last successful build; `make clean` makes the next one start over.
 
-**Requirements.** Python 3.12 to 3.14, `make` and `git`. `./setup.sh` installs
-[build123d](https://github.com/gumyr/build123d) (the CAD library) and
-[cad-render](https://github.com/tom-f-oconnell/cad-render) (the preview
-renderer) into `venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into `.tools/`, so
-the build can check the plates and estimate print times. That step is
-optional: without PrusaSlicer the build skips it.
+**Requirements.** Python 3.12 to 3.14, `make` and `git`. `./setup.sh`
+installs [build123d](https://github.com/gumyr/build123d) (the CAD library)
+and [cad-render](https://github.com/tom-f-oconnell/cad-render) (the preview
+renderer) into `venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into
+`.tools/`, so the build can check the plates and estimate print times. That
+step is optional: without PrusaSlicer the build skips it.
 
-**What a build writes to `out/`** (about 90 seconds):
+**What a build writes to `out/`** (about 3 minutes):
 
 * `stl/` and `step/`: each printed part, turned the way it prints;
 * `plates/`: the four PrusaSlicer plates;

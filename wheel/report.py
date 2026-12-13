@@ -23,7 +23,7 @@ def _in(mm):
 def screw_length(g: Geometry) -> str:
     need = g.foot_t + 0.75 * g.p.base.board_thickness
     max_len = g.foot_t + g.p.base.board_thickness - 1.5
-    for inch, mm in ((0.5, 12.7), (0.625, 15.9), (0.75, 19.05), (1.0, 25.4), (1.25, 31.75)):
+    for inch, mm in ((0.5, 12.7), (0.625, 15.9), (0.75, 19.05), (0.875, 22.2), (1.0, 25.4), (1.25, 31.75)):
         if need <= mm <= max_len:
             return f'#8 x {inch:g}" (about {mm:.0f} mm) pan-head wood screws'
     return f"#8 pan-head wood screws, {need:.0f} to {max_len:.0f} mm long"
@@ -63,12 +63,12 @@ def write(g: Geometry, items, pls, res, results, sliced, out: Path) -> Path:
     a("| Qty | Item | Notes |\n|---|---|---|")
     a(f"| 1 | {p.sheet.name} sheet, 4 x 8 ft | Running surface. You need {n_strips} strips of {h.width:.0f} x {h.strip_length:.0f} mm plus {n_strips} splice plates; a 4 x 8 ft panel gives 8 strips. |")
     a(f"| 1 | Plywood, {p.base.board_width:.0f} x {p.base.board_length:.0f} mm (2 x 4 ft \"project panel\"), {p.base.board_thickness:.0f} mm or thicker | Base. Heavier is steadier. |")
-    a(f"| 4 (+spares) | Inline skate wheels {p.roller.diameter:.0f} mm x {p.roller.width:.0f} mm with 608 bearings and spacers | Sold in packs of 4 or 8. Any wheel {p.roller.diameter - 8:.0f} to {p.roller.diameter + 8:.0f} mm works: set `roller.diameter` and rebuild. |")
-    a("| 4 | Hex bolt M8 x 45 (or 5/16 in x 1-3/4 in) | Wheel axles. The head sits in a hex pocket. |")
+    a(f"| 4 (+spares) | Inline skate wheels {p.roller.diameter:.0f} mm x {p.roller.width:.0f} mm with 608 bearings and spacers (the tube between a wheel's two bearings) | Sold in packs of 4 or 8. Any wheel {p.roller.diameter - 8:.0f} to {p.roller.diameter + 8:.0f} mm works: set `roller.diameter` and rebuild. |")
+    a("| 4 | Hex bolt M8 x 45 or 50 (or 5/16 in x 2 in) | Wheel axles. The head sits in a hex pocket. Longer bolts may have too little thread for the nut to tighten. |")
     a("| 4 | Nyloc nut M8 (or 5/16 in) | |")
     a(f"| 8 | {screw_length(g)} | Two per station into the board. |")
-    turf_len = 2 * math.pi * (g.R_s - p.surface.thickness / 2)
-    a(f"| 1 | Low-pile artificial turf or needle-punch carpet, {p.surface.thickness:.0f} mm thick, {h.width:.0f} mm x {turf_len / 1000:.2f} m (in one to three pieces) | A 2 x 12 ft runner cut in half lengthwise covers the hoop in one piece. |")
+    turf_len = 2 * math.pi * g.R_s  # its backing lies on the sheet
+    a(f"| 1 | Low-pile artificial turf or needle-punch carpet, {p.surface.thickness:.0f} mm thick, {h.width:.0f} mm x {turf_len / 1000:.2f} m (in one to three pieces) | A 2 x 12 ft runner cut in half lengthwise only just covers the hoop in one piece. In pieces, cut the last one long and trim it to fit. |")
     a("| 1 | Adhesive for the turf: contact cement, or double-sided carpet tape | See the README. |")
     a(f"| 1 | 3M VHB tape 25 mm (or polyurethane construction adhesive) | {n_strips} splice plates at the sheet joints. |")
     a("")

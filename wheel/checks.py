@@ -57,7 +57,7 @@ def geometry(g: Geometry, seg=None) -> list[Check]:
     nz = p.print.nozzle
     out.append((f"thin walls are two lines of the {nz:g} mm nozzle", 1.6 * nz <= p.rim.wall <= 2.6 * nz, f"{p.rim.wall:g} mm"))
     bolt = 45.0
-    out.append((f"M8 x {bolt:.0f} (or 5/16 x 1-3/4 in) bolt is long enough", g.bolt_len_min <= bolt, f"needs {g.bolt_len_min:.1f} mm"))
+    out.append((f"M8 x {bolt:.0f} (or 5/16 x 2 in) bolt is long enough", g.bolt_len_min <= bolt, f"needs {g.bolt_len_min:.1f} mm"))
     return out
 
 

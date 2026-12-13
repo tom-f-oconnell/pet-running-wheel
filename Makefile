@@ -2,7 +2,7 @@
 #                   (only if params.toml, the code or ARGS changed since the last build)
 # make ARGS="--set roller.diameter=72 --no-previews"
 # make docs         build if needed and copy the pictures into docs/ (for the README)
-# make test         run the test suite (a few minutes)
+# make test         run the test suite (about a minute)
 # make clean        delete the generated files (the next make builds from scratch)
 
 PY   := venv/bin/python
