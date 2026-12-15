@@ -9,11 +9,11 @@ masses kilograms, moduli MPa.
 
 from __future__ import annotations
 
-import dataclasses
 import math
-import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from cad_build.params import ParamSet, in_range
 
 
 @dataclass
@@ -147,7 +147,7 @@ class Print:
 
 
 @dataclass
-class Params:
+class Params(ParamSet):
     hoop: Hoop = field(default_factory=Hoop)
     sheet: Sheet = field(default_factory=Sheet)
     surface: Surface = field(default_factory=Surface)
@@ -160,81 +160,42 @@ class Params:
 
     # ------------------------------------------------------------------
     def validate(self) -> "Params":
-        def rng(name, v, lo, hi):
-            if not (lo <= v <= hi):
-                raise ValueError(f"{name} = {v} is outside the supported range {lo}..{hi}")
-
-        rng("hoop.strip_count", self.hoop.strip_count, 1, 8)
-        rng("hoop.strip_length", self.hoop.strip_length, 300.0, 4000.0)
-        rng("hoop.joint_gap", self.hoop.joint_gap, 0.0, 10.0)
-        rng("hoop.width", self.hoop.width, 200.0, 400.0)
-        rng("sheet.thickness", self.sheet.thickness, 1.0, 4.0)
-        rng("sheet.modulus", self.sheet.modulus, 500.0, 20000.0)
-        rng("surface.thickness", self.surface.thickness, 0.0, 25.0)
-        rng("rim.segments", self.rim.segments, 8, 60)
-        rng("rim.slot_depth", self.rim.slot_depth, 6.0, 20.0)
-        rng("rim.depth", self.rim.depth, 12.0, 40.0)
-        rng("rim.curb_above_surface", self.rim.curb_above_surface, self.rim.cap + 0.3, 15.0)
-        rng("rim.cap", self.rim.cap, 0.8, 4.0)
-        rng("rim.wall", self.rim.wall, 0.8, 3.0)
-        rng("rim.track", self.rim.track, 1.2, 4.0)
-        rng("rim.cap_overhang", self.rim.cap_overhang, 0.0, self.rim.slot_depth - 2.0)
-        rng("rim.rib_pitch", self.rim.rib_pitch, 12.0, 80.0)
-        rng("roller.diameter", self.roller.diameter, 40.0, 110.0)
-        rng("roller.width", self.roller.width, 14.0, 40.0)
-        rng("roller.bore", self.roller.bore, 5.0, 12.0)
-        rng("base.roller_angle", self.base.roller_angle, 12.0, 40.0)
-        rng("base.floor_gap", self.base.floor_gap, 15.0, 120.0)
-        rng("fit.slot_clearance", self.fit.slot_clearance, 0.05, 1.0)
-        rng("fit.joint_clearance", self.fit.joint_clearance, 0.0, 0.5)
-        rng("fit.keeper_gap", self.fit.keeper_gap, 1.0, 6.0)
-        rng("fit.hood_gap", self.fit.hood_gap, 2.0, 8.0)
-        rng("fit.side_play", self.fit.side_play, 0.5, 4.0)
-        rng("cat.mass", self.cat.mass, 1.0, 15.0)
+        in_range("hoop.strip_count", self.hoop.strip_count, 1, 8)
+        in_range("hoop.strip_length", self.hoop.strip_length, 300.0, 4000.0)
+        in_range("hoop.joint_gap", self.hoop.joint_gap, 0.0, 10.0)
+        in_range("hoop.width", self.hoop.width, 200.0, 400.0)
+        in_range("sheet.thickness", self.sheet.thickness, 1.0, 4.0)
+        in_range("sheet.modulus", self.sheet.modulus, 500.0, 20000.0)
+        in_range("surface.thickness", self.surface.thickness, 0.0, 25.0)
+        in_range("rim.segments", self.rim.segments, 8, 60)
+        in_range("rim.slot_depth", self.rim.slot_depth, 6.0, 20.0)
+        in_range("rim.depth", self.rim.depth, 12.0, 40.0)
+        in_range("rim.curb_above_surface", self.rim.curb_above_surface, self.rim.cap + 0.3, 15.0)
+        in_range("rim.cap", self.rim.cap, 0.8, 4.0)
+        in_range("rim.wall", self.rim.wall, 0.8, 3.0)
+        in_range("rim.track", self.rim.track, 1.2, 4.0)
+        in_range("rim.cap_overhang", self.rim.cap_overhang, 0.0, self.rim.slot_depth - 2.0)
+        in_range("rim.rib_pitch", self.rim.rib_pitch, 12.0, 80.0)
+        in_range("roller.diameter", self.roller.diameter, 40.0, 110.0)
+        in_range("roller.width", self.roller.width, 14.0, 40.0)
+        in_range("roller.bore", self.roller.bore, 5.0, 12.0)
+        in_range("base.roller_angle", self.base.roller_angle, 12.0, 40.0)
+        in_range("base.floor_gap", self.base.floor_gap, 15.0, 120.0)
+        in_range("fit.slot_clearance", self.fit.slot_clearance, 0.05, 1.0)
+        in_range("fit.joint_clearance", self.fit.joint_clearance, 0.0, 0.5)
+        in_range("fit.keeper_gap", self.fit.keeper_gap, 1.0, 6.0)
+        in_range("fit.hood_gap", self.fit.hood_gap, 2.0, 8.0)
+        in_range("fit.side_play", self.fit.side_play, 0.5, 4.0)
+        in_range("cat.mass", self.cat.mass, 1.0, 15.0)
         if self.print.nozzle not in (0.4, 0.6):
             raise ValueError(f"print.nozzle = {self.print.nozzle} must be 0.4 or 0.6")
-        rng("cat.rim_share", self.cat.rim_share, 0.5, 1.0)
+        in_range("cat.rim_share", self.cat.rim_share, 0.5, 1.0)
         return self
-
-    def set(self, dotted: str, value) -> None:
-        """Apply one ``section.key=value`` override (as used by the CLI)."""
-        section, _, key = dotted.partition(".")
-        if not key or not hasattr(self, section):
-            raise KeyError(f"unknown parameter '{dotted}' (expected section.key)")
-        target = getattr(self, section)
-        if not hasattr(target, key):
-            raise KeyError(f"unknown parameter '{dotted}'")
-        current = getattr(target, key)
-        if isinstance(current, bool):
-            parsed = str(value).strip().lower() in ("1", "true", "yes", "on")
-        elif isinstance(current, int):
-            parsed = int(float(value))
-        elif isinstance(current, float):
-            parsed = float(value)
-        else:
-            parsed = str(value)
-        setattr(target, key, parsed)
-
-    def as_dict(self) -> dict:
-        return dataclasses.asdict(self)
 
 
 def load(path: str | Path | None = None, overrides: list[str] | None = None) -> Params:
     """Read ``params.toml`` (if given), apply ``section.key=value`` overrides."""
-    p = Params()
-    if path is not None:
-        data = tomllib.loads(Path(path).read_text())
-        for section, values in data.items():
-            if not isinstance(values, dict):
-                raise KeyError(f"top-level key '{section}' must be a [section]")
-            for key, value in values.items():
-                p.set(f"{section}.{key}", value)
-    for item in overrides or []:
-        dotted, sep, value = item.partition("=")
-        if not sep:
-            raise ValueError(f"override '{item}' is not of the form section.key=value")
-        p.set(dotted.strip(), value.strip())
-    return p.validate()
+    return Params.load(path, overrides)
 
 
 # ----------------------------------------------------------------------

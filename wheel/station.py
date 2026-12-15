@@ -24,7 +24,7 @@ import math
 
 from build123d import Plane
 
-from .geom import arc_pts, cached_part, cyl_x, hex_x, prism_yz
+from .geom import arc_pts, cached_part, cyl_x, hex_x, prism_yz, sketch_yz
 from .params import BOLT_HEAD_AF, Geometry
 
 Pt = tuple[float, float]
@@ -133,7 +133,7 @@ def body(g: Geometry):
     # (the keeper closes it), so it prints without bridges
     pocket = _pocket(g, out)
     if pocket is not None:
-        frame = frame - prism_yz_face(pocket, xc1 + 0.01, xf1 + 1)
+        frame = frame - sketch_yz(pocket, xc1 + 0.01, xf1 + 1)
     foot = prism_yz([(y0, 0), (y1, 0), (y1, g.foot_t), (y0, g.foot_t)], xc0, xfoot)
     part = cheek + frame + foot
     # bearing boss on the cheek
@@ -166,13 +166,6 @@ def _pocket(g: Geometry, out, wall: float = 3.0):
     for (py, pz) in _pin_points(g):
         face = face - Pos(py, pz) * Circle(5.0)
     return face if face.area > 1.0 else None
-
-
-def prism_yz_face(face, x0: float, x1: float):
-    """A sketch in (y, z) extruded along x from x0 to x1."""
-    from .geom import _extrude, reframe
-
-    return reframe(_extrude(face, x0, x1), (0, 1, 0), (1, 0, 0))
 
 
 def finger_outline(g: Geometry) -> list[Pt]:

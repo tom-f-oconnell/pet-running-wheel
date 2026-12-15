@@ -15,8 +15,9 @@ import time
 from pathlib import Path
 
 from build123d import Location, Rot, export_step, export_stl
+from cad_build import threemf
 
-from . import analysis, assembly, checks, drawings, layout, render, rim, slicer, station, threemf
+from . import analysis, assembly, checks, drawings, layout, render, rim, slicer, station
 from .params import Geometry, load
 
 ROOT = Path(__file__).resolve().parent.parent

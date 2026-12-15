@@ -306,9 +306,10 @@ make test                                # test suite (about a minute)
 since the last successful build; `make clean` makes the next one start over.
 
 **Requirements.** Python 3.12 to 3.14, `make` and `git`. `./setup.sh`
-installs [build123d](https://github.com/gumyr/build123d) (the CAD library)
-and [cad-render](https://github.com/tom-f-oconnell/cad-render) (the preview
-renderer) into `venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into
+installs [build123d](https://github.com/gumyr/build123d) (the CAD library),
+[cad-render](https://github.com/tom-f-oconnell/cad-render) (the preview
+renderer) and [cad-build](https://github.com/tom-f-oconnell/cad-build) (build
+tools) into `venv`. On Debian or Ubuntu it also unpacks PrusaSlicer into
 `.tools/`, so the build can check the plates and estimate print times. That
 step is optional: without PrusaSlicer the build skips it.
 
