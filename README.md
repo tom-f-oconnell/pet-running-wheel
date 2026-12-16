@@ -173,8 +173,8 @@ next, along the hoop axis.*
 
 ## Assembly
 
-You need a 13 mm (or 1/2 in) wrench, a screwdriver or drill, a tape
-measure, and a helper for steps 2, 7 and 8.
+You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
+(3 mm) bit, a tape measure, a pencil, and a helper for steps 2, 7 and 8.
 
 1. **Join the strips into a loop.** Lay two strips end to end, smooth side
    up, with a 2 mm gap. Put a splice plate across the joint with VHB tape and
@@ -192,8 +192,17 @@ measure, and a helper for steps 2, 7 and 8.
    end slides over the first arc's tongues. Work round in the same
    direction. The last arc drops in between its two neighbours the same way.
 4. **Second rim.** Turn the hoop over and do the other edge.
-5. **Stations.** Draw the centre lines on the board. Screw the four station
-   bodies down at the positions in `docs/board_layout.png`:
+5. **Stations.** Mark the eight screw holes: draw the pencil lines in
+   `docs/pilot_holes.png`, each measured from the board's edges, and the
+   holes are where they cross. Drill a pilot hole at each with a 1/8 in
+   (3 mm) bit, or 9/64 in (3.5 mm) in birch or other hardwood plywood,
+   about 10 mm deep (16 mm in 3/4 in plywood), with tape on the bit as a
+   depth mark so it doesn't come out of the bottom.
+
+   ![pilot holes](docs/pilot_holes.png)
+
+   Then screw the four station bodies down over the holes, as in
+   `docs/board_layout.png`:
    * the two `station_body_A` prints go at diagonally opposite corners, the
      two `B` prints at the other two (they are mirror images);
    * the screw flanges point outward;

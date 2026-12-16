@@ -1,4 +1,4 @@
-"""2D drawings: the rim section at a roller station, and the board layout."""
+"""2D drawings: the rim section at a roller station, the board layout, and\nwhere to drill the pilot holes."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from build123d import Plane, section
 from PIL import Image, ImageDraw, ImageFont
 
-from . import station
+from . import report, station
 from .params import Geometry
 from .rim import profile_zr
 
@@ -191,6 +191,155 @@ def board_layout(g: Geometry, path: Path, scale: float = 0.75) -> Path:
     ]
     for i, s in enumerate(lines):
         d.text((W - 290, 95 + i * 20), s, fill=INK, font=f)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+    return path
+
+
+def _inch(mm: float) -> str:
+    """``mm`` in inches, to the nearest 1/16, as a tape measure reads it."""
+    n = round(mm / 25.4 * 16)
+    whole, frac = divmod(n, 16)
+    if not frac:
+        return f'{whole}"'
+    g = math.gcd(frac, 16)
+    return f'{whole} {frac // g}/{16 // g}"'
+
+
+def _dim(d, a, b, label, font, side=(0, 0), col=INK):
+    """Dimension line from pixel ``a`` to ``b`` with arrowheads, and
+    ``label`` centred beside it, nudged by ``side`` pixels."""
+    d.line([a, b], fill=col, width=1)
+    ax, ay = a
+    bx, by = b
+    L = math.hypot(bx - ax, by - ay)
+    ux, uy = (bx - ax) / L, (by - ay) / L
+    for (px_, py_), s in ((a, 1), (b, -1)):
+        tip = (px_, py_)
+        back = (px_ + s * ux * 9, py_ + s * uy * 9)
+        d.polygon([tip, (back[0] - uy * 4, back[1] + ux * 4), (back[0] + uy * 4, back[1] - ux * 4)], fill=col)
+    mx, my = (ax + bx) / 2 + side[0], (ay + by) / 2 + side[1]
+    w = d.textlength(label, font=font)
+    d.rectangle([mx - w / 2 - 3, my - 9, mx + w / 2 + 3, my + 9], fill="white")
+    d.text((mx - w / 2, my - 8), label, fill=col, font=font)
+
+
+def _dashed(d, a, b, col, dash=8, gap=5):
+    ax, ay = a
+    bx, by = b
+    L = math.hypot(bx - ax, by - ay)
+    s = 0.0
+    while s < L:
+        e = min(s + dash, L)
+        d.line([(ax + (bx - ax) * s / L, ay + (by - ay) * s / L), (ax + (bx - ax) * e / L, ay + (by - ay) * e / L)], fill=col, width=2)
+        s = e + gap
+
+
+def pilot_holes(g: Geometry, path: Path, scale: float = 0.62) -> Path:
+    """Top view of the board with every screw hole dimensioned from the
+    nearest edges, so the holes can be marked with a tape measure alone."""
+    b = g.p.base
+    Wb, Lb = b.board_width, b.board_length
+    pts = station.screw_points(g)
+    hx = abs(pts[0][0])
+    ys = sorted(abs(y) for _, y in pts)  # inner, outer row
+    side = Wb / 2 - hx  # long edge to the hole lines
+    ends = [Lb / 2 - y for y in reversed(ys)]  # end to the near row, then the far row
+
+    left, top = 340, 110
+    W = int(Wb * scale) + left + 500
+    H = int(Lb * scale) + top + 70
+    img = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+
+    def px(x, y):  # board coordinates: x from the left edge, y from the top end
+        return (left + x * scale, top + y * scale)
+
+    f, fs, fb = _font(15), _font(13), _font(19)
+    pencil = (110, 110, 120)
+    d.rectangle([px(0, 0), px(Wb, Lb)], fill=COL["board"], outline=INK, width=2)
+
+    # station feet, faint, for context
+    out = station.outline(g)
+    y0 = min(q[0] for q in out)
+    y1 = max(q[0] for q in out)
+    xa = g.x_in + g.z_cheek_in - g.cheek_t
+    xb = g.x_in + g.z_cheek_out + g.plate_t + g.foot_out
+    foot = (186, 208, 226)
+    for sx in (+1, -1):
+        for sy in (+1, -1):
+            xs = sorted([Wb / 2 + sx * xa, Wb / 2 + sx * xb])
+            yy = sorted([Lb / 2 - sy * y0, Lb / 2 - sy * y1])
+            d.rectangle([px(xs[0], yy[0]), px(xs[1], yy[1])], fill=foot)
+
+    # pencil lines: two along the board, four across it
+    xl = [side, Wb - side]
+    yl = [ends[0], ends[1], Lb - ends[1], Lb - ends[0]]
+    for x in xl:
+        _dashed(d, px(x, 0), px(x, Lb), pencil)
+    for y in yl:
+        _dashed(d, px(0, y), px(Wb, y), pencil)
+    for x in xl:
+        for y in yl:
+            cx, cy = px(x, y)
+            r = 5
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill="white", outline=INK, width=2)
+
+    def lab(mm):
+        return f"{mm:.0f} mm ({_inch(mm)})"
+
+    # across the width, above the board: each side, and the check between
+    yd = top - 30
+    for x0, x1 in ((0, xl[0]), (xl[1], Wb)):
+        _dim(d, (px(x0, 0)[0], yd), (px(x1, 0)[0], yd), lab(side), fs, side=(0, -16))
+    _dim(d, (px(xl[0], 0)[0], yd), (px(xl[1], 0)[0], yd), f"check: {lab(xl[1] - xl[0])}", fs, side=(0, -16), col=pencil)
+    for x in (0, xl[0], xl[1], Wb):
+        d.line([(px(x, 0)[0], yd - 6), (px(x, 0)[0], px(x, 0)[1] - 2)], fill=INK)
+
+    # along the length, left of the board: from each end to its two rows
+    for k, e in enumerate(ends):
+        xd = left - 85 - 165 * k
+        for y_end, y_row in ((0, e), (Lb, Lb - e)):
+            _dim(d, (xd, px(0, y_end)[1]), (xd, px(0, y_row)[1]), lab(e), fs)
+            d.line([(xd - 6, px(0, y_row)[1]), (px(0, y_row)[0] - 2, px(0, y_row)[1])], fill=INK)
+        d.line([(xd - 6, px(0, 0)[1]), (px(0, 0)[0], px(0, 0)[1])], fill=INK)
+        d.line([(xd - 6, px(0, Lb)[1]), (px(0, Lb)[0], px(0, Lb)[1])], fill=INK)
+    # check across the middle, right of the board
+    xc = px(Wb, 0)[0] + 30
+    _dim(d, (xc, px(0, yl[1])[1]), (xc, px(0, yl[2])[1]), f"check: {lab(yl[2] - yl[1])}", fs, side=(0, 0), col=pencil)
+    for y in yl[1:3]:
+        d.line([(px(Wb, y)[0] + 2, px(0, y)[1]), (xc + 6, px(0, y)[1])], fill=pencil)
+
+    c = report.screw_choice(g)
+    depth = round(c[1] - g.foot_t) if c else round(0.75 * b.board_thickness)
+    tx = xc + 95
+    d.text((20, 20), "Pilot holes, seen from above (either end of the board can be the top)", fill=INK, font=fb)
+    lines = [
+        "Measure every line from the edges:",
+        "",
+        f"1. Along the board, {lab(side)}",
+        "   in from each long side.",
+        f"2. Across the board, {lab(ends[0])}",
+        f"   and {lab(ends[1])} in from",
+        "   each end.",
+        "",
+        "The 8 crossings (white) are the",
+        "screw holes, 2 per station. The",
+        "blue patches show where the",
+        "station feet will sit.",
+        "",
+        "The grey 'check' sizes should",
+        "come out right by themselves;",
+        "if they don't, measure again.",
+        "",
+        "Drill each hole with a 1/8\" (3 mm)",
+        "bit, or 9/64\" (3.5 mm) in birch or",
+        f"other hardwood ply, about {depth} mm",
+        "deep: flag the bit with tape so it",
+        "doesn't come out of the bottom.",
+    ]
+    for i, s in enumerate(lines):
+        d.text((tx, top + 10 + i * 21), s, fill=INK, font=f)
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
     return path

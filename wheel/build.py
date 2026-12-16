@@ -124,6 +124,7 @@ def previews(g, items, pls, out: Path):
     made.append(render.save(img, out / "preview_rim_joint.png"))
     made.append(drawings.rim_section(g, out / "rim_section.png"))
     made.append(drawings.board_layout(g, out / "board_layout.png"))
+    made.append(drawings.pilot_holes(g, out / "pilot_holes.png"))
     # plates
     bed = (p.print.bed_x, p.print.bed_y)
     from .geom import box

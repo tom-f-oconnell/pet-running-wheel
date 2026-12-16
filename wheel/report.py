@@ -20,12 +20,27 @@ def _in(mm):
     return mm / 25.4
 
 
-def screw_length(g: Geometry) -> str:
+def screw_choice(g: Geometry) -> tuple[float, float] | None:
+    """The shortest stock wood screw that reaches 3/4 of the way into the
+    board without coming out of the bottom.
+
+    Returns:
+        (length in inches, length in mm), or None if no stock length fits.
+    """
     need = g.foot_t + 0.75 * g.p.base.board_thickness
     max_len = g.foot_t + g.p.base.board_thickness - 1.5
     for inch, mm in ((0.5, 12.7), (0.625, 15.9), (0.75, 19.05), (0.875, 22.2), (1.0, 25.4), (1.25, 31.75)):
         if need <= mm <= max_len:
-            return f'#8 x {inch:g}" (about {mm:.0f} mm) pan-head wood screws'
+            return inch, mm
+    return None
+
+
+def screw_length(g: Geometry) -> str:
+    c = screw_choice(g)
+    if c is not None:
+        return f'#8 x {c[0]:g}" (about {c[1]:.0f} mm) pan-head wood screws'
+    need = g.foot_t + 0.75 * g.p.base.board_thickness
+    max_len = g.foot_t + g.p.base.board_thickness - 1.5
     return f"#8 pan-head wood screws, {need:.0f} to {max_len:.0f} mm long"
 
 
