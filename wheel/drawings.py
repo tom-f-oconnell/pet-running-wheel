@@ -176,9 +176,9 @@ def board_layout(g: Geometry, path: Path, scale: float = 0.75) -> Path:
         "mirror images; each:",
         f"  x {xa:.0f} to {xb:.0f} mm from centre",
         f"  y {y0:.0f} to {y1:.0f} mm from centre",
-        "screw holes (white):",
-    ] + [f"  x {hx:.0f}, y {hy:.0f} mm" for hx, hy in station.screw_points(g)] + [
-        "(mirror these for the other three)",
+        "screw holes (white): to mark them,",
+        "measure from the board's edges as",
+        "in pilot_holes.png",
         "",
         f"wheel centres: x {g.x_in + g.z_wheel:.0f}, y {g.wheel_y:.0f} mm",
         f"rims pass {b.floor_gap:.0f} mm above the board",
