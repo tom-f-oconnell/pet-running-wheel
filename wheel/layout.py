@@ -11,6 +11,12 @@ Rim arcs print standing on their socket end.  That is what lets a whole rim
 fit on one plate (lying flat, an arc covers so much of the bed that the two
 rims take about ten plates).  The arcs all lean the same way, so they nest
 closer than their bounding boxes.
+
+The flat set (``flat_plates``) prints the arcs lying on their inboard face
+instead, nested one inside the next.  Its layers run around the hoop, so the
+ring's bending and the dovetail necks no longer load the bonds between
+layers, but it takes several plates and supports under the curb.  The
+stations come from plate 3 either way.
 """
 
 from __future__ import annotations
@@ -25,6 +31,16 @@ from .geom import to_print
 from .params import Geometry
 
 MARGIN = 4.0
+#: Per-object settings for flat arcs: support from the bed under the curb
+#: and under the inner tenons, but none under the web's bridges.
+SUPPORTS = {
+    "support_material": "1",
+    "support_material_auto": "1",
+    "support_material_buildplate_only": "1",
+    "dont_support_bridges": "1",
+    "support_material_style": "snug",
+    "raft_first_layer_expansion": "1",
+}
 
 
 @dataclass
@@ -54,6 +70,9 @@ def oriented_parts(g: Geometry) -> dict[str, Item]:
         "station_keeper_A": Item("station_keeper_A", to_print(keep_a, (-1, 0, 0), 90), "keeper"),
         "station_keeper_B": Item("station_keeper_B", to_print(station.mirrored_rear(keep_a), (-1, 0, 0), 90), "keeper"),
         "fit_test": Item("fit_test", to_print(rim.fit_test(g), (0, 1, 0)), "test", {"brim_width": "4"}),
+        # flat: mid-arc toward +y, so the arcs nest along y
+        "rim_segment_flat": Item("rim_segment_flat", to_print(rim.segment(g, flat=True), (0, 0, 1), 90 - g.alpha / 2), "rim", SUPPORTS),
+        "fit_test_flat": Item("fit_test_flat", to_print(rim.fit_test(g, flat=True), (0, 0, 1), 90), "test", SUPPORTS),
     }
     return items
 
@@ -108,6 +127,42 @@ def plates(g: Geometry, items: dict[str, Item], bed=(250.0, 210.0)) -> list[Plat
     for j in range(2):
         pl.placements.append(("fit_test", bx / 2 + (j - 0.5) * (fx + 12.0), by / 2))
     out.insert(0, pl)
+    return out
+
+
+def flat_plates(g: Geometry, items: dict[str, Item], bed=(250.0, 210.0)) -> list[Plate]:
+    """Plates for the flat arcs: a flat fit test, the arcs of both rims
+    nested along y, then the four keepers (plate 3 has the stations)."""
+    bx, by = bed
+    seg = items["rim_segment_flat"].part
+    _, sy, _ = _size(seg)
+    radial = g.r_track - g.curb_r
+    # neighbours are only (pitch * cos) apart, across the arc, at its ends
+    ends = math.radians(g.alpha / 2 + math.degrees(g.end_block_len / (g.R_s + g.r_track)))
+    pitch = (radial + 3.0) / math.cos(ends)
+    per = max(1, int((by - 2 * MARGIN - sy) // pitch) + 1)
+    n = 2 * g.p.rim.segments
+    n_pl = math.ceil(n / per)
+    out = []
+    fx, _, _ = _size(items["fit_test_flat"].part)
+    pl = Plate("plate_flat_0_fit_test", "Flat plate 0 (print first, under an hour): two short flat test arcs")
+    for j in range(2):
+        pl.placements.append(("fit_test_flat", bx / 2 + (j - 0.5) * (fx + 12.0), by / 2))
+    out.append(pl)
+    left = n
+    for i in range(n_pl):
+        k = min(per, left)
+        left -= k
+        pl = Plate(f"plate_flat_{i + 1}_arcs", f"Flat plate {i + 1} of {n_pl}: {k} rim arcs, lying flat")
+        y0 = (by - ((k - 1) * pitch + sy)) / 2 + sy / 2
+        for j in range(k):
+            pl.placements.append(("rim_segment_flat", bx / 2, y0 + j * pitch))
+        out.append(pl)
+    kx, ky, _ = _size(items["station_keeper_A"].part)
+    pl = Plate(f"plate_flat_{n_pl + 1}_keepers", f"Flat plate {n_pl + 1}: the four keepers")
+    for j, key in enumerate(("station_keeper_A", "station_keeper_A", "station_keeper_B", "station_keeper_B")):
+        pl.placements.append((key, bx / 2 + (j % 2 - 0.5) * (kx + 6.0), by / 2 + (j // 2 - 0.5) * (ky + 6.0)))
+    out.append(pl)
     return out
 
 

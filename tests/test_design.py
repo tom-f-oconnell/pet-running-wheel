@@ -105,6 +105,40 @@ def test_plates_fit_the_bed(g):
 
 
 @pytest.mark.slow
+def test_flat_plates_fit_the_bed(g):
+    items = layout.oriented_parts(g)
+    pls = layout.flat_plates(g, items)
+    counts = {}
+    for pl in pls:
+        for k, _, _ in pl.placements:
+            counts[k] = counts.get(k, 0) + 1
+    assert counts["rim_segment_flat"] == 2 * g.p.rim.segments
+    assert counts["fit_test_flat"] == 2
+    assert counts["station_keeper_A"] == counts["station_keeper_B"] == 2
+    assert items["rim_segment_flat"].settings["support_material"] == "1"
+    for name, ok, detail in layout.check(g, items, pls):
+        assert ok, f"{name}: {detail}"
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("kinds", [(False, True, False), (True, False, True), (True, True, True)])
+def test_flat_and_upright_arcs_fit_together(kinds):
+    """Flat arcs differ from upright ones only in their socket gap and in a
+    longer outer tenon, so a ring may mix them: the middle arc must slide in
+    between its neighbours without touching them, here with the flat
+    sockets' gap tighter than the upright ones'."""
+    from build123d import Location, Rot
+
+    g2 = Geometry(load(None, ["fit.joint_clearance_flat=0.1"]))
+    prev, mid, nxt = (rim.segment(g2, flat=f) for f in kinds)
+    nxt = Rot(0, 0, 2 * g2.alpha) * nxt
+    for dz in (12.0, 8.0, 4.0, 1.0, 0.0):
+        last = Location((0, 0, dz)) * (Rot(0, 0, g2.alpha) * mid)
+        hit = (last & prev).volume + (last & nxt).volume
+        assert hit < 1e-3, f"collision at {dz} mm"
+
+
+@pytest.mark.slow
 def test_last_arc_slides_in_along_the_axis(g):
     """Every arc goes on with a straight push along the hoop axis, so the
     last one must slide past both neighbours' dovetails: sweep it in from

@@ -162,15 +162,16 @@ def main(argv=None):
     log("building parts ...")
     items = layout.oriented_parts(g)
     pls = layout.plates(g, items, (p.print.bed_x, p.print.bed_y))
+    flat = layout.flat_plates(g, items, (p.print.bed_x, p.print.bed_y))
 
     log("checking ...")
     seg = rim.segment(g)
     res = analysis.run(g, seg.volume)
-    results = checks.geometry(g, seg) + checks.structure(res, g) + layout.check(g, items, pls, (p.print.bed_x, p.print.bed_y, p.print.bed_z))
+    results = checks.geometry(g, seg) + checks.structure(res, g) + layout.check(g, items, pls + flat, (p.print.bed_x, p.print.bed_y, p.print.bed_z))
 
     log("exporting STL / STEP / 3MF ...")
     export_parts(items, out)
-    files = write_plates(items, pls, out)
+    files = write_plates(items, pls + flat, out)
 
     sliced = None
     if not args.no_slice:
@@ -184,7 +185,8 @@ def main(argv=None):
     pics = []
     if not args.no_previews:
         log("drawing pictures ...")
-        pics = previews(g, items, pls, out)
+        # the flat arc plates all look alike: draw the first
+        pics = previews(g, items, pls + [pl for pl in flat if pl.name == "plate_flat_1_arcs"], out)
         if args.docs:
             (ROOT / "docs").mkdir(exist_ok=True)
             for f in pics:
@@ -192,7 +194,7 @@ def main(argv=None):
 
     from .report import write as write_report
 
-    rep = write_report(g, items, pls, res, results, sliced, out)
+    rep = write_report(g, items, pls, res, results, sliced, out, flat)
     (out / "build.json").write_text(json.dumps({"analysis": res, "slicing": sliced}, indent=1, default=float))
     failed = [r for r in results if not r[1]]
     log(f"wrote {rep} ({time.time() - t0:.0f} s)")

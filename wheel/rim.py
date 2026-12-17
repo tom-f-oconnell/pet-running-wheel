@@ -104,8 +104,18 @@ def _dovetails(g: Geometry):
 
 
 @cached_part
-def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None):
-    """One rim arc in rim-local coordinates (see module docstring)."""
+def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None, flat: bool = False):
+    """One rim arc in rim-local coordinates (see module docstring).
+
+    Args:
+        g: the geometry.
+        arc_deg: angle the arc spans; default one rim segment.
+        ribs: ribs under the track; default ``rim.ribs``.
+        flat: the arc to print lying flat, inboard face down.  Its sockets use
+            ``fit.joint_clearance_flat``, and its outer tenon reaches down to
+            the inboard face so that it starts on the bed.  It fits arcs of
+            either kind.
+    """
     p = g.p
     a = g.alpha if arc_deg is None else arc_deg
     if ribs is None:
@@ -143,8 +153,10 @@ def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None)
             rib = box(g.R_s + g.gow_r1 - 0.01, g.R_s + g.r_track_in + 0.01, -p.rim.wall / 2, p.rim.wall / 2, 0.0, g.d + 0.01)
             body = body + Rot(0, 0, ang) * rib
 
-    c = p.fit.joint_clearance
+    c = p.fit.joint_clearance_flat if flat else p.fit.joint_clearance
     for k, (rc, neck, tip, z0, z1) in enumerate(_dovetails(g)):
+        if flat and k == 0:
+            z0 = 0.0
         # socket at the "-" end (angle 0), open right through the rim along z so
         # that the last arc of a ring can slide onto the first one
         z_top = (g.web_z1 if k == 0 else g.inner_blk_z1) + 1.0
@@ -164,13 +176,13 @@ def prism_xy_tz(r0: float, r1: float, pts_tz: list[Pt]):
     return prism_yz(pts_tz, r0, r1)
 
 
-def fit_test(g: Geometry, arc_len: float = 8.0):
+def fit_test(g: Geometry, arc_len: float = 8.0, flat: bool = False):
     """A short arc with the full profile, one socket end and one tenon end.
     Print two: they must slide together, and a scrap of the sheet must slide
-    into the slot."""
+    into the slot.  ``flat`` as for :func:`segment`."""
     R = g.R_s + g.dt_outer["rc"]
     a = math.degrees((arc_len + 2 * g.end_block_len) / R)
-    return segment(g, arc_deg=a, ribs=False)
+    return segment(g, arc_deg=a, ribs=False, flat=flat)
 
 
 def placed(seg, g: Geometry, angle_deg: float, side: int = +1):

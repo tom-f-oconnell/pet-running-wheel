@@ -44,7 +44,32 @@ def screw_length(g: Geometry) -> str:
     return f"#8 pan-head wood screws, {need:.0f} to {max_len:.0f} mm long"
 
 
-def write(g: Geometry, items, pls, res, results, sliced, out: Path) -> Path:
+def _plate_table(a, pls, sliced):
+    hdr = "| Plate | " + " | ".join(f"{k} ({v.get('filament', '')})" for k, v in sliced.items() if "plates" in v) + " |"
+    a(hdr)
+    a("|---" * (1 + sum(1 for v in sliced.values() if "plates" in v)) + "|")
+    tot = {k: [0.0, 0.0] for k in sliced}
+    for pl in pls:
+        row = f"| {pl.name} |"
+        for k, v in sliced.items():
+            if "plates" not in v:
+                continue
+            r = v["plates"].get(pl.name, {})
+            row += f" {_fmt_h(r.get('time_s'))}, {r.get('filament_g') or 0:.0f} g |"
+            tot[k][0] += r.get("time_s") or 0
+            tot[k][1] += r.get("filament_g") or 0
+        a(row)
+    row = "| **total** |"
+    for k, v in sliced.items():
+        if "plates" in v:
+            row += f" **{_fmt_h(tot[k][0])}, {tot[k][1]:.0f} g** |"
+    a(row)
+    a("")
+
+
+def write(g: Geometry, items, pls, res, results, sliced, out: Path, flat=()) -> Path:
+    """Write ``out/report.md``.  ``flat`` are the plates of the flat arcs,
+    an alternative to the rim plates in ``pls``."""
     p = g.p
     h = p.hoop
     sp = res["section"]
@@ -100,6 +125,10 @@ def write(g: Geometry, items, pls, res, results, sliced, out: Path) -> Path:
     for pl in pls:
         for k, _, _ in pl.placements:
             counts[k] = counts.get(k, 0) + 1
+    for pl in flat:
+        for k, _, _ in pl.placements:
+            if k.endswith("_flat"):
+                counts[k] = counts.get(k, 0) + 1
     purpose = {
         "rim_segment": f"rim arcs, {p.rim.segments} per rim",
         "station_body_A": "right-front and left-rear station bodies",
@@ -107,6 +136,8 @@ def write(g: Geometry, items, pls, res, results, sliced, out: Path) -> Path:
         "station_keeper_A": "keepers for the A bodies",
         "station_keeper_B": "keepers for the B bodies",
         "fit_test": "plate 0, print first: checks the dovetail and slot fit",
+        "rim_segment_flat": "instead of `rim_segment`: the same arc, printed lying flat",
+        "fit_test_flat": "instead of `fit_test`, for the flat arcs",
     }
     a("| Part | Qty | What for | Volume (cm3, solid) |\n|---|---|---|---|")
     for k, it in items.items():
@@ -127,28 +158,21 @@ def write(g: Geometry, items, pls, res, results, sliced, out: Path) -> Path:
     a("")
     if sliced:
         a("Estimates from PrusaSlicer (Prusa's own profiles):\n")
-        hdr = "| Plate | " + " | ".join(f"{k} ({v.get('filament', '')})" for k, v in sliced.items() if "plates" in v) + " |"
-        a(hdr)
-        a("|---" * (1 + sum(1 for v in sliced.values() if "plates" in v)) + "|")
-        tot = {k: [0.0, 0.0] for k in sliced}
-        for pl in pls:
-            row = f"| {pl.name} |"
-            for k, v in sliced.items():
-                if "plates" not in v:
-                    continue
-                r = v["plates"].get(pl.name, {})
-                row += f" {_fmt_h(r.get('time_s'))}, {r.get('filament_g') or 0:.0f} g |"
-                tot[k][0] += r.get("time_s") or 0
-                tot[k][1] += r.get("filament_g") or 0
-            a(row)
-        row = "| **total** |"
-        for k, v in sliced.items():
-            if "plates" in v:
-                row += f" **{_fmt_h(tot[k][0])}, {tot[k][1]:.0f} g** |"
-        a(row)
-        a("")
+        _plate_table(a, pls, sliced)
     else:
         a("(PrusaSlicer was not found, so there are no time estimates.)\n")
+    if flat:
+        a("### Flat arcs (stronger)\n")
+        a("Instead of plates 0, 1 and 2, the arcs can print lying flat on their inboard face. The layers then run "
+          "around the hoop, so bending of the ring and the dovetail necks pull along the printed lines rather than "
+          "across the bonds between layers. The plates turn on supports from the bed for these objects (under the "
+          "curb and the inner tongues), but not under the web's bridges. Plate 3 (stations) is the same either way. "
+          "Flat and upright arcs fit together.\n")
+        for pl in flat:
+            a(f"* `{pl.name}.3mf`: {pl.title}")
+        a("")
+        if sliced:
+            _plate_table(a, list(flat), sliced)
 
     a("## Where things go\n")
     out_l = station.outline(g)

@@ -57,8 +57,14 @@ These times are PrusaSlicer's estimates for the MK3S 0.6 nozzle with
 
 The rims are most of the printing. That is the cost of a stiff 1.2 m ring
 of plastic, even with thin walls. The arcs print standing on end, so a whole
-rim fits on one plate. Lying flat, an arc covers so much of the bed that the
-two rims would take about ten plates.
+rim fits on one plate.
+
+**Stronger arcs, printed flat.** Upright arcs bend across the bonds between
+their layers, and PLA ones in particular can be fragile there. The
+`plate_flat_*` files print the same arcs lying flat instead (see "Flat
+arcs" under "Printing"): 8 plates of 5 arcs, plus one plate for the four
+keepers, about 45 h and 1.25 kg in all with plate 3. Flat and upright arcs
+fit together, so you can replace some arcs and keep the others.
 
 **With a 0.4 mm nozzle instead,** set `print.nozzle = 0.4` and
 `rim.wall = 1.0`, then rebuild. That gives about 79 h in total.
@@ -161,6 +167,32 @@ on the board.
 * **After printing.** Peel the brims off. The upright arcs have fine layer
   lines across the rolling track. If the wheels hum, rub the track with
   sandpaper.
+
+### Flat arcs
+
+`plate_flat_0_fit_test` to `plate_flat_9_keepers` replace plates 0, 1 and 2.
+Plate 3 (stations) is the same either way.
+
+* **Why.** Lying flat, the layers run around the hoop, so the ring's
+  bending and the dovetail tongues pull along the printed lines. Upright,
+  they pull the layers apart. The parts of a flat arc that now load the
+  layer bonds are the track and slot walls, sideways, and those loads are
+  smaller.
+* **Supports.** The plates turn on supports from the bed for the arcs only:
+  under the curb and turf side of the web, and under the inner tongues.
+  The web's bridges under the track print without support. Pull the support
+  out of the curb channel with pliers.
+* **Fit test.** Print `plate_flat_0_fit_test` first and tune
+  `fit.joint_clearance_flat` the same way as `fit.joint_clearance` above.
+  The gap is all in the sockets, so a flat arc also fits an upright one.
+  Try pushing a flat test arc into an upright one too.
+* **Mixing.** All arcs, flat or upright, have the same shape where they
+  join. The only difference is that a flat arc's outer tongue reaches
+  0.3 mm further, to its inboard face, so that it starts on the bed.
+* **No brim.** One would fill the sheet slot. If the arcs lift, add mouse
+  ears in PrusaSlicer at their ends.
+
+![flat plate](docs/plate_flat_1_arcs.png)
 
 ![joint](docs/preview_rim_joint.png)
 

@@ -70,6 +70,9 @@ slot_clearance = 0.25
 # initial value. decreased slightly after initial PETG test print.
 #joint_clearance = 0.25
 joint_clearance = 0.20
+# The same for arcs printed flat (plate_flat_* files).  Tune it with the
+# flat fit test; arcs printed either way still fit together.
+joint_clearance_flat = 0.20
 keeper_gap = 2.5
 hood_gap = 4.0
 side_play = 1.5

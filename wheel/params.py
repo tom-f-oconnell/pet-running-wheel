@@ -112,6 +112,10 @@ class Fit:
     #: Gap on each flank of the dovetails that join the rim segments (0.25
     #: rattled slightly in a PETG fit test).
     joint_clearance: float = 0.20
+    #: The same for arcs printed flat (``plate_flat_*``).  Their dovetails
+    #: are drawn in the plane of the layers, so they may need a different gap.
+    #: The gap is all on the sockets: arcs of either kind fit together.
+    joint_clearance_flat: float = 0.20
     #: Gap between the hold-down finger and the rim when all is well.
     keeper_gap: float = 2.5
     #: Gap between the moving rim and the guard over each wheel.
@@ -183,6 +187,7 @@ class Params(ParamSet):
         in_range("base.floor_gap", self.base.floor_gap, 15.0, 120.0)
         in_range("fit.slot_clearance", self.fit.slot_clearance, 0.05, 1.0)
         in_range("fit.joint_clearance", self.fit.joint_clearance, 0.0, 0.5)
+        in_range("fit.joint_clearance_flat", self.fit.joint_clearance_flat, 0.0, 0.5)
         in_range("fit.keeper_gap", self.fit.keeper_gap, 1.0, 6.0)
         in_range("fit.hood_gap", self.fit.hood_gap, 2.0, 8.0)
         in_range("fit.side_play", self.fit.side_play, 0.5, 4.0)
