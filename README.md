@@ -175,19 +175,25 @@ Plate 3 (stations) is the same either way.
   they pull the layers apart. The parts of a flat arc that now load the
   layer bonds are the track and slot walls, sideways, and those loads are
   smaller.
-* **Supports.** The plates turn on supports from the bed for the arcs only:
-  under the curb and turf side of the web, and under the inner tongues.
-  The web's bridges under the track print without support. Pull the support
-  out of the curb channel with pliers.
+* **Supports.** The plates turn on supports from the bed for the arcs only.
+  They come out as small towers at the arc ends, under the inner tongues
+  and around the inner sockets; snap them off. Everything else bridges.
 * **Fit test.** Print `plate_flat_0_fit_test` first and tune
   `fit.joint_clearance_flat` the same way as `fit.joint_clearance` above.
   The gap is all in the sockets, so a flat arc also fits an upright one.
-  Try pushing a flat test arc into an upright one too.
+  Try pushing a flat test arc into an upright one too. Pushed together,
+  the tongue tips stop about 0.5 mm short of the socket ends, so that the
+  arc ends, not the tips, meet. Pulled apart, the arcs slide about 4 times
+  the clearance before the flanks lock, because the flanks are shallow. On
+  the hoop the sheet holds every arc at the same radius, so the joints
+  can't open that far.
 * **Mixing.** All arcs, flat or upright, have the same shape where they
-  join. The only difference is that a flat arc's outer tongue reaches
-  0.3 mm further, to its inboard face, so that it starts on the bed.
-* **No brim.** One would fill the sheet slot. If the arcs lift, add mouse
-  ears in PrusaSlicer at their ends.
+  join, so they fit together. A flat arc differs in two ways, both so that
+  it starts on the bed: its outer tongue reaches 0.3 mm further, to its
+  inboard face, and its curb cap reaches 8 mm over the turf instead of 3.
+* **No brim.** The plates set none, and one would fill the sheet slot. If
+  your print profile adds one, turn it off for these plates. If the arcs
+  lift, add mouse ears in PrusaSlicer at their ends.
 
 ![flat plate](docs/plate_flat_1_arcs.png)
 

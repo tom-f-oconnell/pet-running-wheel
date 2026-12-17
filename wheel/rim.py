@@ -24,17 +24,26 @@ from .params import Geometry
 Pt = tuple[float, float]
 
 
-def profile_zr(g: Geometry) -> list[Pt]:
+def profile_zr(g: Geometry, flat: bool = False) -> list[Pt]:
     """Cross-section outline as (z, r) points, r measured from the sheet's
-    inside face.  See ``docs/rim_section.png`` for the picture."""
+    inside face.  See ``docs/rim_section.png`` for the picture.
+
+    Args:
+        g: the geometry.
+        flat: for an arc printed lying flat, the curb cap reaches over the
+            turf all the way to the inboard face (z = 0), so that it stands on
+            the bed and the web over the turf bridges to it, needing no
+            support.
+    """
     p = g.p
     d, w = g.d, p.rim.wall
     zw1 = g.web_z1
+    cap_z0 = 0.0 if flat else g.cap_z0
     ch = min(0.6, w * 0.45)  # lead-in chamfer at the slot mouth
     cr = 0.6  # corner chamfer on the curb cap
     return [
-        (g.cap_z0, g.curb_r + cr),
-        (g.cap_z0 + cr, g.curb_r),
+        (cap_z0, g.curb_r + cr),
+        (cap_z0 + cr, g.curb_r),
         (g.cap_z1 - cr, g.curb_r),
         (g.cap_z1, g.curb_r + cr),
         (g.cap_z1, g.cap_r1),
@@ -56,7 +65,7 @@ def profile_zr(g: Geometry) -> list[Pt]:
         (0.0, g.lip_r0),
         (d, g.lip_r0),  # web, inboard face (curb wall above the turf)
         (d, g.cap_r1),
-        (g.cap_z0, g.cap_r1),
+        (cap_z0, g.cap_r1),
     ]
 
 
@@ -112,15 +121,15 @@ def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None,
         arc_deg: angle the arc spans; default one rim segment.
         ribs: ribs under the track; default ``rim.ribs``.
         flat: the arc to print lying flat, inboard face down.  Its sockets use
-            ``fit.joint_clearance_flat``, and its outer tenon reaches down to
-            the inboard face so that it starts on the bed.  It fits arcs of
-            either kind.
+            ``fit.joint_clearance_flat``, and its outer tenon and its curb cap
+            reach down to the inboard face so that they start on the bed (see
+            :func:`profile_zr`).  It fits arcs of either kind.
     """
     p = g.p
     a = g.alpha if arc_deg is None else arc_deg
     if ribs is None:
         ribs = p.rim.ribs
-    prof = [(g.R_s + r, z) for z, r in profile_zr(g)]
+    prof = [(g.R_s + r, z) for z, r in profile_zr(g, flat)]
     body = revolve_rz(prof, a)
 
     # end blocks: solid where the dovetails are

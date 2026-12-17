@@ -15,7 +15,7 @@ closer than their bounding boxes.
 The flat set (``flat_plates``) prints the arcs lying on their inboard face
 instead, nested one inside the next.  Its layers run around the hoop, so the
 ring's bending and the dovetail necks no longer load the bonds between
-layers, but it takes several plates and supports under the curb.  The
+layers, but it takes several plates, and supports under the inner tenons.  The
 stations come from plate 3 either way.
 """
 
@@ -31,8 +31,8 @@ from .geom import to_print
 from .params import Geometry
 
 MARGIN = 4.0
-#: Per-object settings for flat arcs: support from the bed under the curb
-#: and under the inner tenons, but none under the web's bridges.
+#: Per-object settings for flat arcs: support from the bed under the inner
+#: tenons, but none under the web's bridges.
 SUPPORTS = {
     "support_material": "1",
     "support_material_auto": "1",
