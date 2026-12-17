@@ -14,10 +14,7 @@ change the size or the wheels and rebuild.
 |---|---|
 | ![wheel](docs/preview_wheel.png) | ![side](docs/preview_wheel_side.png) |
 
-> **Status: designed and checked in software only. Nothing has been printed
-> or built yet.** All the geometry and load checks in `out/report.md` pass,
-> but treat the first build as a prototype. Print the 1-hour fit test
-> (plate 0) before the long rim plates.
+> Print the 1-hour fit test (plate 0) before the long rim plates.
 
 ## What you need
 
