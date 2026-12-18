@@ -75,15 +75,15 @@ fit together, so you can replace some arcs and keep the others.
   slot in each rim. The slots only locate the sheet: once the loop is
   closed it has no outward spring, so adhesive in the slots is what keeps
   the rims on.
-* **Rims.** Each rim is 20 printed arcs. An arc has the slot for the
-  sheet, a curb that covers the edge of the turf, and a rolling track on
-  the outside. Two dovetails join each arc to the next. They slide together
+* **Rims.** Each rim is 20 printed arcs. An arc has the slot for the sheet,
+  a curb that covers the edge of the turf, and a rolling track on the
+  outside. Two dovetails join each arc to the next. They slide together
   along the hoop's axis, which is the same direction in which an arc is
   pushed onto the sheet edge, so every arc goes on with one straight push,
   the last one included. The dovetails taper, so a joint slides together
-  loose and is tight, without play, only once fully home. That works only
-  one way round, so one arc per rim, the **closing arc**, has a straight
-  socket where the ring closes.
+  loose and is tight, without play, only once pushed all the way in. That
+  works only one way round, so one arc per rim, the **closing arc**, has a
+  straight socket where the ring closes.
 * **Stations.** Each rim rests on two skate wheels, 20 degrees either side of
   the bottom. A station has two printed parts. The **body** is screwed to the
   board. It holds the wheel, and its top is a guard that follows the rim 4 mm
@@ -160,10 +160,10 @@ on the board.
 * **Plate 0 first.** Push the two test arcs together along the axis, as in
   the joint picture below: the tongues are narrower on the outboard side
   (away from the slot's mouth), so slide the slotted end on from that side.
-  They should slide freely until nearly home, then end flush and tight,
-  without play, after a firm push. If they stop short of flush, raise
-  `fit.joint_clearance` by 0.05; if they rattle when flush, lower it. A
-  scrap of your sheet should slide into the slot snugly. If not, change
+  They should slide freely until nearly all the way in, then end flush and
+  tight, without play, after a firm push. If they stop short of flush,
+  raise `fit.joint_clearance` by 0.05; if they rattle when flush, lower it.
+  A scrap of your sheet should slide into the slot snugly. If not, change
   `fit.slot_clearance`. Then rebuild.
 * **PETG or PLA.** PETG is recommended for everything: it is tougher and
   takes a warm room or a sunny spot. PLA works for the arcs and prints in
@@ -242,8 +242,10 @@ You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
    and push it straight down onto the top edge, curb toward the inside,
    with its slotted end sliding down over the last one's tongues. The last
    arc drops in between its two neighbours, its tongues going into the
-   closing arc. If a joint stops short of home, tap the arc down with a
-   rubber mallet: the tapered dovetails are meant to end tight.
+   closing arc. If an arc stops before it is all the way down, with its end
+   not flush with its neighbour's or the sheet not reaching the bottom of
+   its slot, tap it down with a rubber mallet until it is: the tapered
+   dovetails are meant to end tight.
 4. **Bonding.** Use polyurethane construction adhesive (such as Loctite PL
    Premium) or silicone, run into the slots as in step 3. If the rims are
    already on dry, wick thin superglue (CA) into the slots instead, with
