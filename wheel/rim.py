@@ -7,6 +7,13 @@ together with two dovetails that slide together along the hoop axis, which
 is also the direction in which an arc is pushed onto the sheet edge: every
 arc, the last one included, goes on with one straight push.
 
+The dovetails taper (``fit.joint_taper``): tenons and sockets narrow toward
+the outboard side, so a joint slides together loose and is tight only once
+fully home.  That only works for an arc whose socket moves outboard-to-
+inboard over its neighbour's tenon.  The arc that closes a ring meets one
+neighbour the other way, so one arc per rim (the closing arc) has a straight
+socket, with the joint's clearance at the tenon's wide end.
+
 Rim-local coordinates: the hoop axis is +Z, ``z`` is axial, measured outward
 from the rim's inboard face; an arc spans the angles 0..alpha about +Z, with
 its sockets at angle 0 (the "-" end) and its tenons beyond alpha.
@@ -104,6 +111,14 @@ def _dovetail_pts(rc, neck, tip, length, grow=0.0, t0=0.0) -> list[Pt]:
     ]
 
 
+def _tapered_prism(pts_at, z0: float, z1: float):
+    """Ruled solid between the polygons ``pts_at(z0)`` and ``pts_at(z1)``."""
+    from build123d import Solid, Vector, Wire
+
+    wires = [Wire.make_polygon([Vector(x, y, z) for x, y in pts_at(z)], close=True) for z in (z0, z1)]
+    return Solid.make_loft(wires, ruled=True)
+
+
 def _dovetails(g: Geometry):
     o, i = g.dt_outer, g.dt_inner
     return [
@@ -113,7 +128,7 @@ def _dovetails(g: Geometry):
 
 
 @cached_part
-def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None, flat: bool = False):
+def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None, flat: bool = False, closing: bool = False):
     """One rim arc in rim-local coordinates (see module docstring).
 
     Args:
@@ -124,6 +139,9 @@ def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None,
             ``fit.joint_clearance_flat``, and its outer tenon and its curb cap
             reach down to the inboard face so that they start on the bed (see
             :func:`profile_zr`).  It fits arcs of either kind.
+        closing: the arc that closes a ring, with a straight socket (see the
+            module docstring).  The same as any other arc when
+            ``fit.joint_taper`` is 0.
     """
     p = g.p
     a = g.alpha if arc_deg is None else arc_deg
@@ -163,16 +181,29 @@ def segment(g: Geometry, arc_deg: float | None = None, ribs: bool | None = None,
             body = body + Rot(0, 0, ang) * rib
 
     c = p.fit.joint_clearance_flat if flat else p.fit.joint_clearance
+    tp = p.fit.joint_taper
     for k, (rc, neck, tip, z0, z1) in enumerate(_dovetails(g)):
+        # the taper is measured from the upright tenon's inboard end, z_ref,
+        # where every tenon has its nominal size
+        z_ref = z0
         if flat and k == 0:
             z0 = 0.0
         # socket at the "-" end (angle 0), open right through the rim along z so
         # that the last arc of a ring can slide onto the first one
         z_top = (g.web_z1 if k == 0 else g.inner_blk_z1) + 1.0
-        sock = prism_xy(_dovetail_pts(rc, neck, tip, g.dt_len, grow=c, t0=-1.0), -1.0, z_top)
+        if tp == 0 or closing:
+            # wide enough for a tenon's widest part, a flat arc's at z = 0
+            sock = prism_xy(_dovetail_pts(rc, neck, tip, g.dt_len, grow=c + tp * z_ref, t0=-1.0), -1.0, z_top)
+        else:
+            sock = _tapered_prism(
+                lambda z: _dovetail_pts(rc, neck, tip, g.dt_len, grow=c - tp * (z - z_ref), t0=-1.0), -1.0, z_top
+            )
         body = body - sock
         # tenon at the "+" end
-        ten = prism_xy(_dovetail_pts(rc, neck, tip, g.dt_len - 0.3, t0=-0.6), z0, z1)
+        if tp == 0:
+            ten = prism_xy(_dovetail_pts(rc, neck, tip, g.dt_len - 0.3, t0=-0.6), z0, z1)
+        else:
+            ten = _tapered_prism(lambda z: _dovetail_pts(rc, neck, tip, g.dt_len - 0.3, grow=-tp * (z - z_ref), t0=-0.6), z0, z1)
         body = body + Rot(0, 0, a) * ten
     return body
 

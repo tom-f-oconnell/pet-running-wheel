@@ -3,7 +3,8 @@
 Plates for an Original Prusa MK3S (250 x 210 x 210 mm):
 
 0. two short test arcs (print first, under an hour);
-1. 20 rim arcs (one rim) standing on end, plus two station keepers;
+1. 20 rim arcs (one rim, one of them its closing arc) standing on end, plus
+   two station keepers;
 2. the same for the other rim;
 3. the four station bodies.
 
@@ -74,7 +75,25 @@ def oriented_parts(g: Geometry) -> dict[str, Item]:
         "rim_segment_flat": Item("rim_segment_flat", to_print(rim.segment(g, flat=True), (0, 0, 1), 90 - g.alpha / 2), "rim", SUPPORTS),
         "fit_test_flat": Item("fit_test_flat", to_print(rim.fit_test(g, flat=True), (0, 0, 1), 90), "test", SUPPORTS),
     }
+    if has_closing(g):
+        items["rim_segment_closing"] = Item("rim_segment_closing", to_print(rim.segment(g, closing=True), (0, 1, 0)), "rim", tall)
+        items["rim_segment_closing_flat"] = Item(
+            "rim_segment_closing_flat", to_print(rim.segment(g, flat=True, closing=True), (0, 0, 1), 90 - g.alpha / 2), "rim", SUPPORTS
+        )
     return items
+
+
+def has_closing(g: Geometry) -> bool:
+    """Whether each rim needs a closing arc (only with tapered dovetails)."""
+    return g.p.fit.joint_taper > 0
+
+
+def _arc_keys(g: Geometry, n: int, n_closing: int, flat: bool = False) -> list[str]:
+    """Keys for ``n`` arcs, the last ``n_closing`` of them closing arcs."""
+    sfx = "_flat" if flat else ""
+    if not has_closing(g):
+        n_closing = 0
+    return [f"rim_segment{sfx}"] * (n - n_closing) + [f"rim_segment_closing{sfx}"] * n_closing
 
 
 def _size(part):
@@ -101,6 +120,7 @@ def plates(g: Geometry, items: dict[str, Item], bed=(250.0, 210.0)) -> list[Plat
 
     kx, ky, _ = _size(items["station_keeper_A"].part)
     out = []
+    keys = _arc_keys(g, n, 1)
     for r_i, keepers in enumerate((("station_keeper_A", "station_keeper_B"), ("station_keeper_A", "station_keeper_B"))):
         pl = Plate(f"plate_{r_i + 1}_rim_{'AB'[r_i]}", f"Plate {r_i + 1}: rim {'AB'[r_i]} ({n} arcs) and two keepers")
         k = 0
@@ -108,7 +128,7 @@ def plates(g: Geometry, items: dict[str, Item], bed=(250.0, 210.0)) -> list[Plat
             for c in range(cols):
                 if k >= n:
                     break
-                pl.placements.append(("rim_segment", x0 + c * pitch_x, y0 + r * pitch_y))
+                pl.placements.append((keys[k], x0 + c * pitch_x, y0 + r * pitch_y))
                 k += 1
         yk = y0 + height - sy / 2 + 6.0 + ky / 2
         for j, key in enumerate(keepers):
@@ -149,6 +169,7 @@ def flat_plates(g: Geometry, items: dict[str, Item], bed=(250.0, 210.0)) -> list
     for j in range(2):
         pl.placements.append(("fit_test_flat", bx / 2 + (j - 0.5) * (fx + 12.0), by / 2))
     out.append(pl)
+    keys = _arc_keys(g, n, 2, flat=True)
     left = n
     for i in range(n_pl):
         k = min(per, left)
@@ -156,7 +177,7 @@ def flat_plates(g: Geometry, items: dict[str, Item], bed=(250.0, 210.0)) -> list
         pl = Plate(f"plate_flat_{i + 1}_arcs", f"Flat plate {i + 1} of {n_pl}: {k} rim arcs, lying flat")
         y0 = (by - ((k - 1) * pitch + sy)) / 2 + sy / 2
         for j in range(k):
-            pl.placements.append(("rim_segment_flat", bx / 2, y0 + j * pitch))
+            pl.placements.append((keys[n - left - k + j], bx / 2, y0 + j * pitch))
         out.append(pl)
     kx, ky, _ = _size(items["station_keeper_A"].part)
     pl = Plate(f"plate_flat_{n_pl + 1}_keepers", f"Flat plate {n_pl + 1}: the four keepers")

@@ -75,12 +75,15 @@ fit together, so you can replace some arcs and keep the others.
   slot in each rim. The slots only locate the sheet: once the loop is
   closed it has no outward spring, so adhesive in the slots is what keeps
   the rims on.
-* **Rims.** Each rim is 20 identical printed arcs (all 40 are the same part).
-  An arc has the slot for the sheet, a curb that covers the edge of the turf,
-  and a rolling track on the outside. Two dovetails join each arc to the
-  next. They slide together along the hoop's axis, which is the same
-  direction in which an arc is pushed onto the sheet edge, so every arc goes
-  on with one straight push, the last one included.
+* **Rims.** Each rim is 20 printed arcs. An arc has the slot for the
+  sheet, a curb that covers the edge of the turf, and a rolling track on
+  the outside. Two dovetails join each arc to the next. They slide together
+  along the hoop's axis, which is the same direction in which an arc is
+  pushed onto the sheet edge, so every arc goes on with one straight push,
+  the last one included. The dovetails taper, so a joint slides together
+  loose and is tight, without play, only once fully home. That works only
+  one way round, so one arc per rim, the **closing arc**, has a straight
+  socket where the ring closes.
 * **Stations.** Each rim rests on two skate wheels, 20 degrees either side of
   the bottom. A station has two printed parts. The **body** is screwed to the
   board. It holds the wheel, and its top is a guard that follows the rim 4 mm
@@ -155,10 +158,13 @@ on the board.
   45 mm/s outer walls to the tall arcs. Everything else comes from your
   profile.
 * **Plate 0 first.** Push the two test arcs together along the axis, as in
-  the joint picture below. They should go together with a firm hand push
-  and not rattle. If they are too tight, raise `fit.joint_clearance` by
-  0.05; if they rattle, lower it. A scrap of your sheet should slide into
-  the slot snugly. If not, change `fit.slot_clearance`. Then rebuild.
+  the joint picture below: the tongues are narrower on the outboard side
+  (away from the slot's mouth), so slide the slotted end on from that side.
+  They should slide freely until nearly home, then end flush and tight,
+  without play, after a firm push. If they stop short of flush, raise
+  `fit.joint_clearance` by 0.05; if they rattle when flush, lower it. A
+  scrap of your sheet should slide into the slot snugly. If not, change
+  `fit.slot_clearance`. Then rebuild.
 * **PETG or PLA.** PETG is recommended for everything: it is tougher and
   takes a warm room or a sunny spot. PLA works for the arcs and prints in
   about the same time, but use PETG for the stations.
@@ -184,10 +190,7 @@ Plate 3 (stations) is the same either way.
   The gap is all in the sockets, so a flat arc also fits an upright one.
   Try pushing a flat test arc into an upright one too. Pushed together,
   the tongue tips stop about 0.5 mm short of the socket ends, so that the
-  arc ends, not the tips, meet. Pulled apart, the arcs slide about 4 times
-  the clearance before the flanks lock, because the flanks are shallow. On
-  the hoop the sheet holds every arc at the same radius, so the joints
-  can't open that far.
+  arc ends, not the tips, meet.
 * **Mixing.** All arcs, flat or upright, have the same shape where they
   join, so they fit together. A flat arc differs in two ways, both so that
   it starts on the bed: its outer tongue reaches 0.3 mm further, to its
@@ -213,30 +216,34 @@ You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
 (3 mm) bit, a tape measure, a pencil, and a helper for steps 2, 3, 7 and 8.
 
 1. **Join the strips into a loop.** Lay two strips end to end, smooth side
-   up, with a 2 mm gap (that is `hoop.joint_gap`, 2 by default; if you set
-   it to 0, butt the ends tight). Put a splice plate across the joint,
-   smooth side down, with VHB tape, and press hard: VHB holds best
-   smooth to smooth. Centre the plate across the width: it stops about
-   10 mm short of each edge, where the rim covers the sheet. Do the same
-   for the second joint.
+   up, with the ends butted tight (or `hoop.joint_gap` apart, if you set
+   one). Put a splice plate across the joint, smooth side down, with VHB
+   tape, and press hard: VHB holds best smooth to smooth. Centre the plate
+   across the width: it stops about 10 mm short of each edge, where the rim
+   covers the sheet. Do the same for the second joint.
 2. **Close the loop.** Bend the three strips into a loop, smooth side out,
    and close the third joint the same way. The loop springs open, so have
-   your helper hold the two free ends together, level and 2 mm apart (or
-   touching, with `hoop.joint_gap` 0), until the plate is pressed on. If
-   you use construction adhesive instead of VHB, tape the joints and let
-   them cure before you continue.
+   your helper hold the two free ends together, level and touching (or
+   `hoop.joint_gap` apart), until the plate is pressed on. If you use
+   construction adhesive instead of VHB, tape the joints and let them cure
+   before you continue.
 3. **Rims.** Until the rims are bonded on (step 4), nothing holds them on
    the sheet, and even a slight nudge to the hoop knocks one off. So build
    the first rim on the floor and bring the hoop to it, and don't lift or
-   turn the hoop over until the adhesive has set. On a flat floor, lay the
-   arcs of one rim out in a ring, slot up and curb toward the inside. Each
-   arc drops in from above, with its slotted end sliding down over the last
-   one's tongues. Run a thin bead of adhesive (step 4) along the slot. With
-   your helper, hold the loop upright over the ring and lower it in, then
-   press the edge down all the way round until it bottoms in the slots. For
-   the second rim, put a bead in each arc's slot and push it straight down
-   onto the top edge, curb toward the inside, the same way round as the
-   first rim's arcs. The last arc drops in between its two neighbours.
+   turn the hoop over until the adhesive has set. Find the two closing arcs
+   (`rim_segment_closing` in the slicer) and mark them as they come off the
+   bed. On a flat floor, lay the arcs of one rim out in a ring, slot up and
+   curb toward the inside. Each arc drops in from above, with its tongues
+   sliding down into the last one's slotted end, and the closing arc goes
+   in last. Run a thin bead of adhesive (step 4) along the slot. With your
+   helper, hold the loop upright over the ring and lower it in, then press
+   the edge down all the way round until it bottoms in the slots. For the
+   second rim, start with its closing arc. Put a bead in each arc's slot
+   and push it straight down onto the top edge, curb toward the inside,
+   with its slotted end sliding down over the last one's tongues. The last
+   arc drops in between its two neighbours, its tongues going into the
+   closing arc. If a joint stops short of home, tap the arc down with a
+   rubber mallet: the tapered dovetails are meant to end tight.
 4. **Bonding.** Use polyurethane construction adhesive (such as Loctite PL
    Premium) or silicone, run into the slots as in step 3. If the rims are
    already on dry, wick thin superglue (CA) into the slots instead, with
@@ -387,7 +394,7 @@ The build exits with an error if any check fails.
 |---|---|---|
 | `hoop.strip_count`, `hoop.strip_length` | 3, 1219 | Sets the hoop size. Three cross-cut strips from a 4 x 8 ft panel give a 1.14 m running diameter. |
 | `hoop.width` | 300 | Track width. |
-| `hoop.joint_gap` | 2 | Gap at each butt joint. New designs should set this to 0: the joined ends are the panel's factory edges, so they butt cleanly, and a gap only makes the strips harder to line up. The default stays 2 to match a wheel already built. |
+| `hoop.joint_gap` | 0 | Gap at each butt joint. The joined ends are the panel's factory edges, so they butt cleanly; a gap only makes the strips harder to line up. |
 | `sheet.thickness`, `modulus` | 2.3, 5000 | FRP; polycarbonate is 3.0 and 2300. |
 | `surface.thickness` | 10 | Turf or carpet thickness; the curb is sized from it. |
 | `roller.diameter`, `width`, `bore` | 64, 24, 8 | Your skate wheels. |
@@ -395,8 +402,13 @@ The build exits with an error if any check fails.
 | `base.floor_gap` | 40 | Clearance between the rims and the board. |
 | `rim.depth` | 16 | Rim stiffness against plastic and print time. |
 | `print.nozzle`, `rim.wall` | 0.6, 1.2 | Nozzle the parts are sized for; use 0.4 and 1.0 for a 0.4 mm nozzle. |
-| `fit.joint_clearance`, `fit.slot_clearance` | 0.20, 0.25 | Tune these from the fit test. |
+| `fit.joint_clearance`, `fit.slot_clearance` | 0.15, 0.25 | Tune these from the fit test. |
+| `fit.joint_taper` | 0.05 | Dovetail taper, per flank per mm along the axis. 0 gives straight dovetails and no closing arc. |
 | `cat.mass` | 6 | Only used in the load checks. |
+
+**Replacement parts for the first wheel built.** It has straight dovetails
+and 2 mm strip gaps, so rebuild with those before reprinting an arc:
+`make ARGS="--set hoop.joint_gap=2 --set fit.joint_taper=0 --set fit.joint_clearance=0.2"`.
 
 ## Files
 

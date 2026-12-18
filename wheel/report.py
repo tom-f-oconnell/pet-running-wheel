@@ -118,7 +118,10 @@ def write(g: Geometry, items, pls, res, results, sliced, out: Path, flat=()) -> 
     a(f"* {n_strips} strips {h.width:.0f} x {h.strip_length:.0f} mm (cut across a 4 x 8 ft panel, the 4 ft panel width is the strip length).")
     a(f"* {n_strips} splice plates {splice_w:.0f} x 120 mm from a spare strip.")
     a(f"* The sheet goes {g.d:.0f} mm into each rim, so keep the strip edges straight: ±1 mm over the length is fine.")
-    a(f"* Joints: leave about {h.joint_gap:.0f} mm between strip ends; the splice plate covers it.\n")
+    if h.joint_gap > 0:
+        a(f"* Joints: leave about {h.joint_gap:.0f} mm between strip ends; the splice plate covers it.\n")
+    else:
+        a("* Joints: butt the strip ends together; the splice plate covers the joint.\n")
 
     a("## Printed parts\n")
     counts = {}
@@ -130,13 +133,15 @@ def write(g: Geometry, items, pls, res, results, sliced, out: Path, flat=()) -> 
             if k.endswith("_flat"):
                 counts[k] = counts.get(k, 0) + 1
     purpose = {
-        "rim_segment": f"rim arcs, {p.rim.segments} per rim",
+        "rim_segment": f"rim arcs, {p.rim.segments - 1 if p.fit.joint_taper > 0 else p.rim.segments} per rim",
+        "rim_segment_closing": "the arc that closes each rim: its socket is straight, not tapered",
         "station_body_A": "right-front and left-rear station bodies",
         "station_body_B": "right-rear and left-front station bodies",
         "station_keeper_A": "keepers for the A bodies",
         "station_keeper_B": "keepers for the B bodies",
         "fit_test": "plate 0, print first: checks the dovetail and slot fit",
         "rim_segment_flat": "instead of `rim_segment`: the same arc, printed lying flat",
+        "rim_segment_closing_flat": "instead of `rim_segment_closing`, printed lying flat",
         "fit_test_flat": "instead of `fit_test`, for the flat arcs",
     }
     a("| Part | Qty | What for | Volume (cm3, solid) |\n|---|---|---|---|")

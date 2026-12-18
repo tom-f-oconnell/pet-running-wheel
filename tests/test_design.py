@@ -97,7 +97,8 @@ def test_plates_fit_the_bed(g):
     for pl in pls:
         for k, _, _ in pl.placements:
             counts[k] = counts.get(k, 0) + 1
-    assert counts["rim_segment"] == 2 * g.p.rim.segments
+    assert counts["rim_segment"] + counts.get("rim_segment_closing", 0) == 2 * g.p.rim.segments
+    assert counts.get("rim_segment_closing", 0) == (2 if g.p.fit.joint_taper > 0 else 0)
     for k in ("station_body_A", "station_body_B", "station_keeper_A", "station_keeper_B"):
         assert counts[k] == 2
     for name, ok, detail in layout.check(g, items, pls):
@@ -112,12 +113,26 @@ def test_flat_plates_fit_the_bed(g):
     for pl in pls:
         for k, _, _ in pl.placements:
             counts[k] = counts.get(k, 0) + 1
-    assert counts["rim_segment_flat"] == 2 * g.p.rim.segments
+    assert counts["rim_segment_flat"] + counts.get("rim_segment_closing_flat", 0) == 2 * g.p.rim.segments
+    assert counts.get("rim_segment_closing_flat", 0) == (2 if g.p.fit.joint_taper > 0 else 0)
     assert counts["fit_test_flat"] == 2
     assert counts["station_keeper_A"] == counts["station_keeper_B"] == 2
     assert items["rim_segment_flat"].settings["support_material"] == "1"
     for name, ok, detail in layout.check(g, items, pls):
         assert ok, f"{name}: {detail}"
+
+
+def _sweep_hits(g, prev, mid, nxt, dzs):
+    """Overlap of ``mid`` with its neighbours as it slides home along the
+    axis, from each offset in ``dzs`` (rim-local z)."""
+    from build123d import Location, Rot
+
+    nxt = Rot(0, 0, 2 * g.alpha) * nxt
+    hits = {}
+    for dz in dzs:
+        last = Location((0, 0, dz)) * (Rot(0, 0, g.alpha) * mid)
+        hits[dz] = (last & prev).volume + (last & nxt).volume
+    return hits
 
 
 @pytest.mark.slow
@@ -126,32 +141,41 @@ def test_flat_and_upright_arcs_fit_together(kinds):
     """Flat arcs differ from upright ones only in their socket gap and in a
     longer outer tenon, so a ring may mix them: the middle arc must slide in
     between its neighbours without touching them, here with the flat
-    sockets' gap tighter than the upright ones'."""
-    from build123d import Location, Rot
-
+    sockets' gap tighter than the upright ones'.  The next arc is a closing
+    arc, as when the middle one is the last pushed on."""
     g2 = Geometry(load(None, ["fit.joint_clearance_flat=0.1"]))
-    prev, mid, nxt = (rim.segment(g2, flat=f) for f in kinds)
-    nxt = Rot(0, 0, 2 * g2.alpha) * nxt
-    for dz in (12.0, 8.0, 4.0, 1.0, 0.0):
-        last = Location((0, 0, dz)) * (Rot(0, 0, g2.alpha) * mid)
-        hit = (last & prev).volume + (last & nxt).volume
+    prev, mid = (rim.segment(g2, flat=f) for f in kinds[:2])
+    nxt = rim.segment(g2, flat=kinds[2], closing=True)
+    for dz, hit in _sweep_hits(g2, prev, mid, nxt, (12.0, 8.0, 4.0, 1.0, 0.0)).items():
         assert hit < 1e-3, f"collision at {dz} mm"
 
 
 @pytest.mark.slow
 def test_last_arc_slides_in_along_the_axis(g):
     """Every arc goes on with a straight push along the hoop axis, so the
-    last one must slide past both neighbours' dovetails: sweep it in from
-    12 mm outboard and check it never collides."""
-    from build123d import Location, Rot
+    last one must slide past both neighbours' dovetails.  Pushed onto the top
+    edge of the hoop (from outboard), the closing arc goes on first, so the
+    last arc's tenon goes into its straight socket.  Built on the floor
+    (the hoop lowered in from inboard), the closing arc goes on last."""
+    seg, close = rim.segment(g), rim.segment(g, closing=True)
+    for dz, hit in _sweep_hits(g, seg, seg, close, (12.0, 8.0, 4.0, 1.0, 0.0)).items():
+        assert hit < 1e-3, f"pushed from outboard: collision at {dz} mm"
+    for dz, hit in _sweep_hits(g, seg, close, seg, (-12.0, -8.0, -4.0, -1.0, 0.0)).items():
+        assert hit < 1e-3, f"from inboard: collision at {dz} mm"
 
+
+@pytest.mark.slow
+def test_dovetails_taper(g):
+    """With tapered dovetails an ordinary arc cannot close a ring: its tenon
+    would meet the next socket the wrong way round and jam well before home.
+    With straight ones it can."""
     seg = rim.segment(g)
-    prev = seg  # arc at angle 0
-    nxt = Rot(0, 0, 2 * g.alpha) * seg
-    for dz in (12.0, 8.0, 4.0, 1.0, 0.0):
-        last = Location((0, 0, dz)) * (Rot(0, 0, g.alpha) * seg)
-        hit = (last & prev).volume + (last & nxt).volume
-        assert hit < 1e-3, f"collision at {dz} mm"
+    hits = _sweep_hits(g, seg, seg, seg, (8.0, 4.0, 0.0))
+    assert hits[0.0] < 1e-3
+    assert hits[8.0] > 1.0 and hits[4.0] > 1.0
+    g0 = Geometry(load(None, ["fit.joint_taper=0"]))
+    seg0 = rim.segment(g0)
+    assert max(_sweep_hits(g0, seg0, seg0, seg0, (8.0, 4.0, 0.0)).values()) < 1e-3
 
 
 @pytest.mark.slow

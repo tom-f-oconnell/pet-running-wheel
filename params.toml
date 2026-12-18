@@ -10,7 +10,8 @@
 strip_count = 3
 strip_length = 1219.0
 # Gap left at each butt joint between strips (a splice plate covers it).
-joint_gap = 2.0
+# The ends are factory edges, so butt them: 0.  The first wheel used 2.
+joint_gap = 0.0
 # Strip width = width of the track the cat runs on (250 to 400).
 width = 300.0
 
@@ -65,14 +66,18 @@ board_thickness = 12.0
 [fit]
 # Gap each side of the sheet in the rim slot.  Print the fit test first.
 slot_clearance = 0.25
-# Gap on each dovetail flank.  Raise by 0.05 if arcs are hard to push
-# together, lower if they rattle.
+# Gap on each dovetail flank once the joint is home.  Raise by 0.05 if the
+# test arcs stop short of flush, lower if they rattle when flush.
 # initial value. decreased slightly after initial PETG test print.
 #joint_clearance = 0.25
-joint_clearance = 0.20
+# 0.20 for the first wheel's straight dovetails (joint_taper = 0).
+joint_clearance = 0.15
 # The same for arcs printed flat (plate_flat_* files).  Tune it with the
 # flat fit test; arcs printed either way still fit together.
-joint_clearance_flat = 0.20
+joint_clearance_flat = 0.15
+# Taper of each dovetail flank, mm per mm along the hoop axis, so a joint is
+# loose until it is home, then tight.  The first wheel's were straight: 0.
+joint_taper = 0.05
 keeper_gap = 2.5
 hood_gap = 4.0
 side_play = 1.5
