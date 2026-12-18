@@ -24,6 +24,8 @@ class Hoop:
     #: 1219 = the 4 ft width of a 4 x 8 ft panel cut into cross strips.
     strip_length: float = 1219.0
     #: Gap left at each butt joint between strips (covered by a splice plate).
+    #: Use 0 for new designs: the joined ends are factory edges, and a gap
+    #: only makes alignment harder.  2 matches a wheel already built.
     joint_gap: float = 2.0
     #: Strip width = width of the running track between the rims.
     width: float = 300.0

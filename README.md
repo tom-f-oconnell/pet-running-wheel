@@ -373,6 +373,7 @@ The build exits with an error if any check fails.
 |---|---|---|
 | `hoop.strip_count`, `hoop.strip_length` | 3, 1219 | Sets the hoop size. Three cross-cut strips from a 4 x 8 ft panel give a 1.14 m running diameter. |
 | `hoop.width` | 300 | Track width. |
+| `hoop.joint_gap` | 2 | Gap at each butt joint. New designs should set this to 0: the joined ends are the panel's factory edges, so they butt cleanly, and a gap only makes the strips harder to line up. The default stays 2 to match a wheel already built. |
 | `sheet.thickness`, `modulus` | 2.3, 5000 | FRP; polycarbonate is 3.0 and 2300. |
 | `surface.thickness` | 10 | Turf or carpet thickness; the curb is sized from it. |
 | `roller.diameter`, `width`, `bore` | 64, 24, 8 | Your skate wheels. |
