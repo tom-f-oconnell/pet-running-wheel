@@ -212,14 +212,15 @@ You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
 (3 mm) bit, a tape measure, a pencil, and a helper for steps 2, 7 and 8.
 
 1. **Join the strips into a loop.** Lay two strips end to end, smooth side
-   up, with a 2 mm gap. Put a splice plate across the joint with VHB tape and
-   press hard. Centre the plate across the width: it stops about 10 mm short
+   up, with a 2 mm gap (that is `hoop.joint_gap`, 2 by default; if you set
+   it to 0, butt the ends tight). Put a splice plate across the joint with
+   VHB tape and press hard. Centre the plate across the width: it stops about 10 mm short
    of each edge, where the rim covers the sheet. Do the same for the second
    joint.
 2. **Close the loop.** Bend the three strips into a loop, smooth side out,
    and close the third joint the same way. The loop springs open, so have
-   your helper hold the two free ends together, level and 2 mm apart,
-   until the plate is pressed on. If you use construction adhesive
+   your helper hold the two free ends together, level and 2 mm apart (or
+   touching, with `hoop.joint_gap` 0), until the plate is pressed on. If you use construction adhesive
    instead of VHB, tape the joints and let them cure before you continue.
 3. **First rim.** Stand the loop on edge on a flat floor. Push an arc
    straight down onto the top edge, curb toward the inside, until the sheet
