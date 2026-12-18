@@ -72,8 +72,9 @@ fit together, so you can replace some arcs and keep the others.
 
 * **Hoop.** Three 300 x 1219 mm strips of sheet are joined end to end with
   splice plates and bent into a hoop 1.16 m across. Their edges go into a
-  slot in each rim. A bent sheet springs outward against the slot, so it
-  stays in.
+  slot in each rim. The slots only locate the sheet: once the loop is
+  closed it has no outward spring, so adhesive in the slots is what keeps
+  the rims on.
 * **Rims.** Each rim is 20 identical printed arcs (all 40 are the same part).
   An arc has the slot for the sheet, a curb that covers the edge of the turf,
   and a rolling track on the outside. Two dovetails join each arc to the
@@ -209,7 +210,7 @@ next, along the hoop axis.*
 ## Assembly
 
 You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
-(3 mm) bit, a tape measure, a pencil, and a helper for steps 2, 7 and 8.
+(3 mm) bit, a tape measure, a pencil, and a helper for steps 2, 3, 7 and 8.
 
 1. **Join the strips into a loop.** Lay two strips end to end, smooth side
    up, with a 2 mm gap (that is `hoop.joint_gap`, 2 by default; if you set
@@ -221,14 +222,30 @@ You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
 2. **Close the loop.** Bend the three strips into a loop, smooth side out,
    and close the third joint the same way. The loop springs open, so have
    your helper hold the two free ends together, level and 2 mm apart (or
-   touching, with `hoop.joint_gap` 0), until the plate is pressed on. If you use construction adhesive
-   instead of VHB, tape the joints and let them cure before you continue.
-3. **First rim.** Stand the loop on edge on a flat floor. Push an arc
-   straight down onto the top edge, curb toward the inside, until the sheet
-   bottoms in its slot. Push the next arc down beside it so that its slotted
-   end slides over the first arc's tongues. Work round in the same
-   direction. The last arc drops in between its two neighbours the same way.
-4. **Second rim.** Turn the hoop over and do the other edge.
+   touching, with `hoop.joint_gap` 0), until the plate is pressed on. If
+   you use construction adhesive instead of VHB, tape the joints and let
+   them cure before you continue.
+3. **Rims.** Until the rims are bonded on (step 4), nothing holds them on
+   the sheet, and even a slight nudge to the hoop knocks one off. So build
+   the first rim on the floor and bring the hoop to it, and don't lift or
+   turn the hoop over until the adhesive has set. On a flat floor, lay the
+   arcs of one rim out in a ring, slot up and curb toward the inside. Each
+   arc drops in from above, with its slotted end sliding down over the last
+   one's tongues. Run a thin bead of adhesive (step 4) along the slot. With
+   your helper, hold the loop upright over the ring and lower it in, then
+   press the edge down all the way round until it bottoms in the slots. For
+   the second rim, put a bead in each arc's slot and push it straight down
+   onto the top edge, curb toward the inside, the same way round as the
+   first rim's arcs. The last arc drops in between its two neighbours.
+4. **Bonding.** Use polyurethane construction adhesive (such as Loctite PL
+   Premium) or silicone, run into the slots as in step 3. If the rims are
+   already on dry, wick thin superglue (CA) into the slots instead, with
+   the hoop lying flat: a few drops along each arc, where the sheet enters
+   the slot on both sides, inside and out. Glue every arc: the dovetails
+   slide along the axis too, so an unglued arc can slide off on its own.
+   Let it set (a day for construction adhesive or silicone, an hour for
+   CA) before you lift the hoop. The bond makes the hoop permanent, and the
+   sheet then also stiffens the rims.
 5. **Stations.** Mark the eight screw holes: draw the pencil lines in
    `docs/pilot_holes.png`, each measured from the board's edges, and the
    holes are where they cross. Drill a pilot hole at each with a 1/8 in
@@ -266,11 +283,6 @@ You need a 13 mm (or 1/2 in) wrench, a screwdriver, a drill with a 1/8 in
 10. **Running surface.** Glue the turf or carpet in (next section). Turn
     the hoop as you go so you always work at the bottom, and tuck the edges
     under the curb caps.
-
-**Optional: a permanent, stiffer hoop.** Run a thin bead of polyurethane
-construction adhesive or silicone into the rim slots before step 3. This
-makes the hoop permanent, and the sheet then also stiffens the rims. It
-isn't needed.
 
 ## Running surface and adhesives
 
